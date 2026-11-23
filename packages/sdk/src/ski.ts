@@ -1,11 +1,11 @@
 import { DEFAULT_GATEWAY, UnmapError, fetchWithRetry, parseRetryAfter, type RetryPolicy } from "@unmap/core";
 
 /**
- * Canadian ski areas (`/ski/areas`, `/ski/areas/{id}`), their 3D lifts
+ * Canadian and US ski areas (`/ski/areas`, `/ski/areas/{id}`), their 3D lifts
  * (`/ski/areas/{id}/lifts-3d`) and their runs and lifts with stable ids
  * (`/ski/areas/{id}/features`), behind the Ski add-on.
  *
- *   const { data } = await unmap.ski.areas({ province: "BC", activity: "downhill" });
+ *   const { data } = await unmap.ski.areas({ country: "CA", region: "BC", activity: "downhill" });
  *   const { data: area } = await unmap.ski.area(data[0].id);
  *   const { data: { features } } = await unmap.ski.features(area.id);
  *
@@ -25,14 +25,24 @@ export type SkiAspectDirection = "n" | "ne" | "e" | "se" | "s" | "sw" | "w" | "n
 /** One ski area, as the gateway returns it (`apps/gateway/src/ski.ts`). */
 export interface SkiArea {
   /**
-   * Stable OSM-derived id: `osm-way-<n>`, `osm-relation-<n>` or `osm-node-<n>` for an area with an OSM
-   * ski-area object; `osm-cluster-way-<n>` for runs and lifts with none, `n` their lowest lift way.
+   * Stable id, `ska_` and ten base32 characters (`ska_3f8k2m9qxa`). It survives a redrawn OSM
+   * outline, a cluster gaining one and a deleted lift, and is never reused.
    */
   id: string;
+  /**
+   * Every id the area was served under before: OSM-derived ids from releases before 2026-11-22
+   * (`osm-way-<n>`, `osm-cluster-way-<n>`, ...) and the id of any area merged into it. Map each to
+   * `id` to migrate stored ids; `area()`, `lifts3d()` and `features()` also accept them.
+   */
+  previous_ids: string[];
+  /** The OSM ski-area objects the area comes from (`way/123`, `relation/45`), or a cluster's lift ways. */
+  osm_ids: string[];
   name: string;
-  /** Two-letter province or territory code, or "" when the area could not be placed. */
-  province: string;
-  /** The nearest town, from our reverse geocoder. */
+  /** ISO 3166-1 alpha-2 country: `CA` or `US`. */
+  country: string;
+  /** ISO 3166-2 subdivision without the country prefix: `BC`, `QC`, `VT`, `CO`. */
+  region: string;
+  /** The nearest town: our reverse geocoder in Canada, the nearest OSM town in the same state in the US. */
   locality: string;
   /** Representative point, [lng, lat]. */
   location: [number, number];
@@ -52,7 +62,7 @@ export interface SkiArea {
   aspect: Record<SkiAspectDirection, number>;
   /**
    * Fastest drive from the nearest of the three closest census metropolitan areas of 100,000 or
-   * more. Null when none is within the routing engine's matrix limit.
+   * more. Null when none is within the routing engine's matrix limit, and for every US area.
    */
   drive: { from: string; minutes: number } | null;
   /**
@@ -94,8 +104,10 @@ export interface SkiResponse<T> {
 }
 
 export interface SkiAreasOptions {
-  /** Two-letter province or territory code (`BC`, `QC`, ...). */
-  province?: string;
+  /** `CA` or `US`. */
+  country?: "CA" | "US";
+  /** Subdivision code without the country prefix: a province or territory (`BC`, `QC`) or a state (`VT`). */
+  region?: string;
   activity?: SkiActivity;
   /** [west, south, east, north] in degrees; matches on the area's representative point. */
   bbox?: [number, number, number, number];
@@ -248,7 +260,8 @@ export class Ski {
     return this.get(
       "/ski/areas",
       {
-        province: opts.province || undefined,
+        country: opts.country || undefined,
+        region: opts.region || undefined,
         activity: opts.activity,
         bbox: opts.bbox?.join(","),
         q: opts.q || undefined,
@@ -257,7 +270,7 @@ export class Ski {
     );
   }
 
-  /** One ski area. Throws `SkiError` 404 `not_found` for an unknown id. */
+  /** One ski area, by its id or any of its `previous_ids`. Throws `SkiError` 404 `not_found` for an unknown id. */
   area(id: string, opts: { signal?: AbortSignal } = {}): Promise<SkiResponse<SkiArea>> {
     return this.get(`/ski/areas/${encodeURIComponent(id)}`, undefined, opts.signal);
   }

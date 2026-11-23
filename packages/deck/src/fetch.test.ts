@@ -18,10 +18,10 @@ function stub(body: unknown, status = 200): { calls: { url: string; init?: Reque
 describe("fetchLifts3d", () => {
   it("GETs /ski/areas/{id}/lifts-3d on the default gateway with the key", async () => {
     const s = stub(envelope());
-    const got = await fetchLifts3d({ key: "um_test_x", areaId: "osm-way-123", fetch: s.fetch });
+    const got = await fetchLifts3d({ key: "um_test_x", areaId: "ska_3f8k2m9qxa", fetch: s.fetch });
     expect(got).toEqual(doc);
     expect(s.calls).toHaveLength(1);
-    expect(s.calls[0]!.url).toBe("https://api.unmap.dev/ski/areas/osm-way-123/lifts-3d?key=um_test_x");
+    expect(s.calls[0]!.url).toBe("https://api.unmap.dev/ski/areas/ska_3f8k2m9qxa/lifts-3d?key=um_test_x");
   });
 
   it("uses a custom gateway, trims its trailing slash and encodes the id", async () => {

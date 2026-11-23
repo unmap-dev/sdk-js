@@ -21,7 +21,7 @@ export class Lifts3dError extends UnmapError {
 export interface FetchLifts3dOptions {
   /** An unmap key with the `ski` add-on. It is sent to `gateway` and nowhere else. */
   key: string;
-  /** A ski area id from `/ski/areas`, such as `osm-way-123`. */
+  /** A ski area id from `/ski/areas`, such as `ska_3f8k2m9qxa` (or one of its `previous_ids`). */
   areaId: string;
   /** Gateway origin; defaults to `https://api.unmap.dev`. */
   gateway?: string;

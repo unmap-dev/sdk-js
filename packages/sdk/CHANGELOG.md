@@ -1,5 +1,19 @@
 # @unmap/sdk
 
+## 0.35.0
+
+### Minor Changes
+
+- a362b21: The `ski` API serves schema `unmap.ski-areas.v2`. Each area has a stable `id` (`ska_` and 10 base32 characters) that survives OpenStreetMap redraws, `previous_ids` for ids it replaced (old ids still resolve), `osm_ids`, `country` (`CA` or `US`) and `region` (a province, territory or state code), which replace `province`. `Ski.areas()` filters by `country` and `region`. US areas are included, with `drive` set to `null` until routing covers the US.
+
+### Patch Changes
+
+- @unmap/core@0.35.0
+- @unmap/maps@0.35.0
+- @unmap/geocoding@0.35.0
+- @unmap/routing@0.35.0
+- @unmap/elevation@0.35.0
+
 ## 0.34.0
 
 ### Patch Changes

@@ -5,7 +5,7 @@ export const doc: Lifts3dDocument = {
   schema: "unmap.ski-lifts-3d.v1",
   release: "2026-11-01.abc123",
   terrain_release: "6",
-  area_id: "osm-way-123",
+  area_id: "ska_3f8k2m9qxa",
   lifts: [
     {
       id: "osm-way-1",
