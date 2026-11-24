@@ -1,5 +1,12 @@
 # @unmap/nuxt
 
+## 0.36.0
+
+### Patch Changes
+
+- @unmap/vue@0.36.0
+- @unmap/core@0.36.0
+
 ## 0.35.0
 
 ### Patch Changes

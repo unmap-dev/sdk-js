@@ -116,7 +116,7 @@ export class Unmap {
   readonly byod: Byod;
   /** Canadian ski areas and their 3D lifts. Needs the Ski add-on; the data is ODbL (OpenStreetMap). */
   readonly ski: Ski;
-  /** Modelled urban noise for six Canadian cities. Needs the Urban Noise add-on; the data is ODbL. */
+  /** Modelled urban noise for Canada's 41 census metropolitan areas. Needs the Urban Noise add-on; the data is ODbL. */
   readonly noise: Noise;
   readonly data: { query(opts: QueryOptions): Promise<QueryResponse> };
   readonly map?: MaplibreMap;

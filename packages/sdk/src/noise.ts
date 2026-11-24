@@ -7,8 +7,8 @@ import { DEFAULT_GATEWAY, UnmapError, fetchWithRetry, parseRetryAfter, type Retr
  *   data.lden; // 49.3 dB, day-evening-night
  *   data.label; // "Quiet"
  *
- * Six cities: Calgary, Edmonton, Vancouver, Toronto, Montréal and Québec City. A point outside
- * them throws `NoiseError` 422 `outside_coverage`, with the covered cities in `cities`.
+ * Canada's 41 census metropolitan areas, from St. John's to Nanaimo. A point outside them throws
+ * `NoiseError` 422 `outside_coverage`, with the covered areas in `cities`.
  *
  * The levels are computed from OpenStreetMap, so the data is ODbL: show `meta.attribution`
  * ("© OpenStreetMap contributors; noise model: PickYourPlace") wherever you show it. They are
@@ -20,6 +20,8 @@ import { DEFAULT_GATEWAY, UnmapError, fetchWithRetry, parseRetryAfter, type Retr
 
 export type NoiseLabel = "Quiet" | "Moderate" | "Noisy" | "Very noisy" | "Severe";
 export type NoiseSource = "road" | "rail" | "aircraft" | "commercial";
+/** 1 counted traffic and measured building heights, 2 counted traffic (or trains, or open aircraft contours), 3 default traffic. */
+export type NoiseInputTier = 1 | 2 | 3;
 
 /** One H3 hexagon's modelled noise, as the gateway returns it (`apps/gateway/src/noise.ts`). */
 export interface NoisePoint {
@@ -27,8 +29,18 @@ export interface NoisePoint {
   h3: string;
   /** H3 resolution: 11, about 25 m across. */
   resolution: number;
-  /** The covered city: `calgary`, `edmonton`, `vancouver`, `toronto`, `montreal` or `quebec-city`. */
+  /**
+   * The census metropolitan area the hexagon is in, by slug: `calgary`, `ottawa-gatineau`,
+   * `quebec-city`, … (one of the 41 a 422 `outside_coverage` lists).
+   */
   city: string;
+  /**
+   * How good the model's inputs were here: 1 counted traffic and measured building heights
+   * (Calgary only), 2 counted traffic, counted trains or open aircraft contours, 3 traffic
+   * defaulted by road class. Null where no source is modelled. Absent from releases before the
+   * national one.
+   */
+  input_tier?: NoiseInputTier | null;
   /** Day-evening-night level, dB (EU Lden). Null where no modelled source is in range: never 0 dB. */
   lden: number | null;
   /** Night level, 23:00 to 07:00, dB. */
@@ -68,7 +80,7 @@ export interface NoiseResponse<T> {
   meta: NoiseMeta;
 }
 
-/** A city Urban Noise covers, as a 422 `outside_coverage` lists them. */
+/** A census metropolitan area Urban Noise covers, as a 422 `outside_coverage` lists them. */
 export interface NoiseCity {
   slug: string;
   name: { en: string; fr: string };
@@ -95,7 +107,7 @@ export interface NoiseOptions {
  *
  * Extends `UnmapError`. `code` is the gateway's: `addon_required`, `dev_only` or
  * `usage_limit_reached` on a 403 (with `addon`, the SKU that unlocks it), `outside_coverage` on a
- * 422 (with `cities`, what is covered), `bad_request` for a coordinate the gateway refused,
+ * 422 (with `cities`, the covered metropolitan areas), `bad_request` for a coordinate the gateway refused,
  * `service_unavailable` while no release is served.
  */
 export class NoiseError extends UnmapError {
@@ -106,7 +118,7 @@ export class NoiseError extends UnmapError {
     retryAfterSeconds?: number,
     /** The add-on SKU that unlocks the data, on a 403. */
     readonly addon?: string,
-    /** The covered cities, on a 422 `outside_coverage`. */
+    /** The covered metropolitan areas, on a 422 `outside_coverage`. */
     readonly cities?: NoiseCity[],
   ) {
     super(status, message, code, retryAfterSeconds);
@@ -130,7 +142,7 @@ async function errorFrom(res: Response, path: string): Promise<NoiseError> {
   return new NoiseError(res.status, reason ? `${reason} (${fallback})` : fallback, code, retryAfter, addon, cities);
 }
 
-/** Modelled urban noise for six Canadian cities. Needs the Urban Noise add-on. */
+/** Modelled urban noise for Canada's 41 census metropolitan areas. Needs the Urban Noise add-on. */
 export class Noise {
   private readonly key: string;
   private readonly base: string;
@@ -146,7 +158,7 @@ export class Noise {
 
   /**
    * The modelled noise of the hexagon (about 25 m) at a point. Throws `NoiseError` 422
-   * `outside_coverage` outside the six cities, and 400 for a coordinate outside WGS84, which is
+   * `outside_coverage` outside the 41 metropolitan areas, and 400 for a coordinate outside WGS84, which is
    * checked here before any request is made.
    */
   async point(opts: NoisePointOptions): Promise<NoiseResponse<NoisePoint>> {

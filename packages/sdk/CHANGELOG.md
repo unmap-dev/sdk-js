@@ -1,5 +1,19 @@
 # @unmap/sdk
 
+## 0.36.0
+
+### Minor Changes
+
+- f938ad8: `unmap.noise.point()` now covers Canada's 41 census metropolitan areas, not six cities. `NoisePoint` gains `input_tier` (1 counted traffic and measured building heights, 2 counted traffic, counted trains or open aircraft contours, 3 traffic defaulted by road class), `city` is the metropolitan area's slug, and a 422 `outside_coverage` lists all 41 areas in `cities`.
+
+### Patch Changes
+
+- @unmap/core@0.36.0
+- @unmap/maps@0.36.0
+- @unmap/geocoding@0.36.0
+- @unmap/routing@0.36.0
+- @unmap/elevation@0.36.0
+
 ## 0.35.0
 
 ### Minor Changes

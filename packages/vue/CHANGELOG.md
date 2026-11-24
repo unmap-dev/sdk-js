@@ -1,5 +1,12 @@
 # @unmap/vue
 
+## 0.36.0
+
+### Patch Changes
+
+- Updated dependencies [f938ad8]
+  - @unmap/sdk@0.36.0
+
 ## 0.35.0
 
 ### Patch Changes
