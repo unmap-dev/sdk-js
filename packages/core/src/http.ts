@@ -38,7 +38,7 @@ export class UnmapError extends Error {
      * `Retry-After` in seconds, when the response carried one.
      *
      * Present on the failures worth waiting out, and the number is not decoration: a cold land
-     * or energy container answers `60`, where geocode and routing answer `5`. A client that
+     * container answers `60`, where geocode and routing answer `5`. A client that
      * guesses instead will hammer a booting container for a minute.
      */
     readonly retryAfterSeconds?: number,

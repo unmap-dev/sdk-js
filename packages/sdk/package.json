@@ -1,6 +1,6 @@
 {
   "name": "@unmap/sdk",
-  "version": "0.36.0",
+  "version": "0.37.2",
   "description": "One key, the whole unmap platform: map + geocoder + router",
   "license": "MIT",
   "keywords": [

@@ -50,10 +50,10 @@ describe("url builders", () => {
   it("styleUrl forwards overlays and omits the param when empty", () => {
     const withOverlays = styleUrl("k", "base", {
       gateway: "https://g",
-      overlays: ["municipalities", "survey.dls"],
+      overlays: ["municipalities", "parks"],
     });
     expect(withOverlays).toBe(
-      "https://g/styles/base.json?key=k&overlays=municipalities%2Csurvey.dls",
+      "https://g/styles/base.json?key=k&overlays=municipalities%2Cparks",
     );
     expect(styleUrl("k", "base", { gateway: "https://g", overlays: [] })).not.toContain("overlays=");
   });
@@ -68,8 +68,8 @@ describe("url builders", () => {
   });
 
   it("styleUrl forwards profile and omits it otherwise", () => {
-    expect(styleUrl("k", "muted", { gateway: "https://g", profile: "energy" })).toBe(
-      "https://g/styles/muted.json?key=k&profile=energy",
+    expect(styleUrl("k", "muted", { gateway: "https://g", profile: "mining" })).toBe(
+      "https://g/styles/muted.json?key=k&profile=mining",
     );
     expect(styleUrl("k", "muted", { gateway: "https://g", profile: "agriculture" })).toBe(
       "https://g/styles/muted.json?key=k&profile=agriculture",

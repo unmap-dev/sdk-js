@@ -19,14 +19,18 @@ await geocoder.autocomplete('rue sainte-cath', { lang: 'fr' })
 await geocoder.nearby('pharmacy', { near: [-114.07, 51.05], radius: 2000 })
 await geocoder.reverse(-68.517, 63.749)
 await geocoder.identify({ at: [-114.07, 51.05] })
-await geocoder.queryLayer({ layer: 'energy.wells', bbox: [-114.3, 50.9, -113.8, 51.2] })
+await geocoder.queryLayer({ layer: 'municipalities', bbox: [-114.3, 50.9, -113.8, 51.2] })
 ```
 
 Every method resolves to a `GeocodeResult[]`: `id`, `name`, `layer`, `lng`, `lat`, plus `score`
 (search and autocomplete), `distance` in metres and `category` (nearby), `names` when the record
-carries language-keyed labels, a structured `address` when one exists, and `legal_land` / `bbox`
-on a survey-description hit (`layer: "legal_land"`). Pass `{ geometry: true }` to include the
-polygon when the lookup row has one.
+carries language-keyed labels, and a structured `address` when one exists.
+
+The legal-land, energy and parcel exports (`parseLegalLand`, `looksLikeLegalLand`,
+`parseEnergyQuery`, `ENERGY_SEARCH_LAYERS`, `parseParcel` and their types, the `legal_land`,
+`well`, `facility` and `parcel` layers, and the `survey.*` and `energy.*` identify ids) are
+deprecated and will be removed in the next release: the API stopped serving them on
+2026-11-24.
 
 `search` and `autocomplete` take `{ limit, lang, bbox, signal }`; `nearby` takes exactly one of
 `near: [lng, lat]` or `bbox`, plus `{ radius, limit, lang, signal }`; `reverse` takes

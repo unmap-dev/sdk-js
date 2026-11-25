@@ -76,7 +76,7 @@ describe("fetchWithRetry", () => {
   });
 
   /**
-   * The land and energy containers are allowed to sleep and answer `Retry-After: 60`; geocode
+   * The land container is allowed to sleep and answers `Retry-After: 60`; geocode
    * and routing are held warm and answer `5`. Sleeping a caller's request handler for a full
    * minute inside one `await` is a worse surprise than an error they can schedule around, so the
    * wait is capped and the response comes straight back carrying the header.

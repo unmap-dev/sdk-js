@@ -35,7 +35,7 @@ export function tileUrl(key: string, opts: { gateway?: string } = {}): string {
 }
 
 /** Industry composition presets. Not styles, modes, or themes. */
-export const MAP_PROFILES = ["energy", "agriculture", "remote", "mining"] as const;
+export const MAP_PROFILES = ["agriculture", "remote", "mining"] as const;
 export type MapProfile = (typeof MAP_PROFILES)[number];
 
 /** MapLibre style URL for a named style (`base`, `muted`, `outdoor`, `blueprint`, `blush`, `orchid`, `canopy`, `lagoon`, `tropic`, `sunset`, `bold`, `pastel`, `atlas`, `swiss`, `winter`). */

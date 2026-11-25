@@ -26,10 +26,10 @@ export interface LayerArchive {
 }
 
 /**
- * The capability a gated layer's tiles need. These are capability ids (`legalLand`), not the
- * `addon-*` SKUs a customer buys (`addon-legal-land`).
+ * The capability a gated layer's tiles need. These are capability ids (`urbanNoise`), not the
+ * `addon-*` SKUs a customer buys (`addon-urban-noise`).
  */
-export type LayerCapability = "legalLand" | "energy" | "agriculture" | "remote" | "mining" | "ski" | "urbanNoise";
+export type LayerCapability = "agriculture" | "remote" | "mining" | "ski" | "urbanNoise";
 
 /**
  * One catalog layer.
@@ -41,7 +41,7 @@ export type LayerCapability = "legalLand" | "energy" | "agriculture" | "remote" 
 export interface Layer {
   id: string;
   display_name: { en: string; fr: string };
-  namespace?: "core" | "survey" | "energy" | "agriculture" | "remote" | "mining" | "ski" | "noise";
+  namespace?: "core" | "agriculture" | "remote" | "mining" | "ski" | "noise";
   /** ISO 3166 codes where coverage is VERIFIED. `coverage` carries the prose, including gaps. */
   jurisdiction?: string[];
   source?: string;
@@ -164,8 +164,8 @@ abstract class KeyedClient {
  * The named Canadian layer catalog.
  *
  *   const layers = await unmap.layers.list({ jurisdiction: "CA-AB" });
- *   const parcels = await unmap.layers.get("survey.dls");
- *   console.log(parcels.attribution, parcels.known_gaps);
+ *   const soils = await unmap.layers.get("agriculture.soils");
+ *   console.log(soils.attribution, soils.known_gaps);
  *
  * A retired or misspelled id is a plain `404` `not_found`, the same as one that never existed:
  * the gateway keeps no aliases for renamed layers.

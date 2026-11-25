@@ -420,8 +420,11 @@ export interface RouteWarning {
  * graph built by the current pipeline is deployed; treat that the same way.
  */
 export interface RoutingStatus {
-  /** The only graph there is. Canada-only is an architectural constraint, not a rollout stage. */
-  region: "canada";
+  /**
+   * Which graph answered: `canada`, or `us-metro` for the US car graph that serves ten metros
+   * (released 2026-11-25). The public `GET /routing/status` reports the Canadian graph.
+   */
+  region: "canada" | "us-metro";
   /** `unavailable` means the routing container did not answer, not that this call failed. */
   status: "ready" | "unavailable";
   engine: { name: "valhalla"; version?: string };

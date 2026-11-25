@@ -31,18 +31,18 @@ const OVERLAY: ByodOverlay = {
 
 describe("Catalog", () => {
   it("lists layers, accepting either envelope shape", async () => {
-    const wrapped = client(() => json({ layers: [{ id: "survey.dls" }] }));
-    expect((await wrapped.layers.list())[0]!.id).toBe("survey.dls");
+    const wrapped = client(() => json({ layers: [{ id: "agriculture.soils" }] }));
+    expect((await wrapped.layers.list())[0]!.id).toBe("agriculture.soils");
 
-    const bare = client(() => json([{ id: "survey.dls" }]));
-    expect((await bare.layers.list())[0]!.id).toBe("survey.dls");
+    const bare = client(() => json([{ id: "agriculture.soils" }]));
+    expect((await bare.layers.list())[0]!.id).toBe("agriculture.soils");
   });
 
   it("fetches one layer and encodes its id", async () => {
-    const { layers, seen } = client(() => json({ id: "survey.dls", attribution: "Township Canada" }));
-    const layer = await layers.get("survey.dls");
-    expect(seen[0]!.url.pathname).toBe("/layers/survey.dls");
-    expect(layer.attribution).toBe("Township Canada");
+    const { layers, seen } = client(() => json({ id: "agriculture.soils", attribution: "AAFC" }));
+    const layer = await layers.get("agriculture.soils");
+    expect(seen[0]!.url.pathname).toBe("/layers/agriculture.soils");
+    expect(layer.attribution).toBe("AAFC");
   });
 
   it("narrows by jurisdiction, and sends nothing extra when none is asked for", async () => {
@@ -65,9 +65,9 @@ describe("Catalog", () => {
   });
 
   it("types addon as the capability id the gateway sends, not the SKU", async () => {
-    const { layers } = client(() => json({ id: "survey.dls", addon: "legalLand" }));
-    const layer = await layers.get("survey.dls");
-    expect(layer.addon).toBe("legalLand");
+    const { layers } = client(() => json({ id: "agriculture.soils", addon: "agriculture" }));
+    const layer = await layers.get("agriculture.soils");
+    expect(layer.addon).toBe("agriculture");
   });
 
   it("retries a read that met a 503", async () => {

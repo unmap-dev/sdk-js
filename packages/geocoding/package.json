@@ -1,6 +1,6 @@
 {
   "name": "@unmap/geocoding",
-  "version": "0.36.0",
+  "version": "0.37.2",
   "description": "Typed client for the unmap geocoding API",
   "license": "MIT",
   "keywords": [
@@ -32,6 +32,10 @@
     "./canada-service-area": {
       "types": "./dist/canada-service-area.d.ts",
       "import": "./dist/canada-service-area.js"
+    },
+    "./us-service-area": {
+      "types": "./dist/us-service-area.d.ts",
+      "import": "./dist/us-service-area.js"
     },
     "./along": {
       "types": "./dist/along.d.ts",

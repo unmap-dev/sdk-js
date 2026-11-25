@@ -289,31 +289,7 @@
       ]
     },
     {
-      "name": "land-treaty-inspector",
-      "type": "registry:block",
-      "files": [
-        {
-          "type": "registry:page"
-        },
-        {
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
       "name": "address-playground",
-      "type": "registry:block",
-      "files": [
-        {
-          "type": "registry:page"
-        },
-        {
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
-      "name": "energy-explorer",
       "type": "registry:block",
       "files": [
         {
@@ -399,51 +375,6 @@
         },
         {
           "type": "registry:lib"
-        }
-      ]
-    },
-    {
-      "name": "energy-layer-control",
-      "type": "registry:ui",
-      "files": [
-        {
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
-      "name": "energy-map",
-      "type": "registry:ui",
-      "files": [
-        {
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
-      "name": "well-search",
-      "type": "registry:ui",
-      "files": [
-        {
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
-      "name": "legal-land-search",
-      "type": "registry:ui",
-      "files": [
-        {
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
-      "name": "energy-popup",
-      "type": "registry:ui",
-      "files": [
-        {
-          "type": "registry:ui"
         }
       ]
     },

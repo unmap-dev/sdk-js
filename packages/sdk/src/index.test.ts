@@ -45,10 +45,10 @@ describe("Unmap", () => {
 
   it("data.query delegates to the geocoder", async () => {
     const u = new Unmap({ key: "um_test_x" });
-    const payload = { layer: "energy.wells" as const, bbox: [-114.3, 50.9, -113.8, 51.2] as [number, number, number, number], results: [] };
+    const payload = { layer: "municipalities" as const, bbox: [-114.3, 50.9, -113.8, 51.2] as [number, number, number, number], results: [] };
     const query = vi.spyOn(u.geocoder, "queryLayer").mockResolvedValue(payload);
-    await expect(u.data.query({ layer: "energy.wells", bbox: [-114.3, 50.9, -113.8, 51.2] })).resolves.toEqual(payload);
-    expect(query).toHaveBeenCalledWith({ layer: "energy.wells", bbox: [-114.3, 50.9, -113.8, 51.2] });
+    await expect(u.data.query({ layer: "municipalities", bbox: [-114.3, 50.9, -113.8, 51.2] })).resolves.toEqual(payload);
+    expect(query).toHaveBeenCalledWith({ layer: "municipalities", bbox: [-114.3, 50.9, -113.8, 51.2] });
   });
 
   it("exposes elevation on the same key", async () => {

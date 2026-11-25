@@ -52,7 +52,7 @@ export interface UnmapOptions {
    * On by default for `429`, `502`, `503` and transport failures. `Retry-After` is on a `429`
    * other than `billing_required`, and on a container `503`. A `502` has none. A wait longer
    * than `maxDelayMs` (10 s) is not slept through; the error carries `retryAfterSeconds`
-   * instead, because a cold land or energy container asks for 60 and parking a request handler
+   * instead, because a cold land container asks for 60 and parking a request handler
    * for a minute is a worse surprise than an error. Feedback submissions are never retried:
    * they create a record and carry no idempotency key.
    */
@@ -66,7 +66,7 @@ export interface UnmapOptions {
   lang?: string;
   /** Compact `ut1.` theme code from unmap.dev/create. Wins over the path style on the gateway. */
   theme?: string;
-  /** Catalog layer ids composed onto the style (`municipalities`, `survey.dls`, …). */
+  /** Catalog layer ids composed onto the style (`municipalities`, `parks`, …). */
   overlays?: readonly string[];
   /** Composition preset. Not a style. Explicit overlays replace the profile list. */
   profile?: MapProfile;

@@ -1,5 +1,25 @@
 # @unmap/geocoding
 
+## 0.37.2
+
+### Patch Changes
+
+- @unmap/core@0.37.2
+
+## 0.37.1
+
+### Patch Changes
+
+- e09502b: Add `@unmap/geocoding/us-service-area` (`inUnitedStatesServiceArea`), the US coordinate mask the gateway uses now that US geocoding is released in ten metros. Additive; nothing existing changes.
+  - @unmap/core@0.37.1
+
+## 0.37.0
+
+### Patch Changes
+
+- Updated dependencies [31eeefa]
+  - @unmap/core@0.37.0
+
 ## 0.36.0
 
 ### Patch Changes

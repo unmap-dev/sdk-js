@@ -37,7 +37,7 @@ export interface StyleInput {
   lang?: string;
   /** Compact `ut1.` theme code from unmap.dev/create. Wins over the path style on the gateway. */
   theme?: string;
-  /** Catalog layer ids composed onto the style (`municipalities`, `survey.dls`, …). */
+  /** Catalog layer ids composed onto the style (`municipalities`, `parks`, …). */
   overlays?: readonly string[];
   /** Composition preset. Not a style. Explicit overlays replace the profile list. */
   profile?: MapProfile;

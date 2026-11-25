@@ -1,6 +1,6 @@
 {
   "name": "@unmap/next",
-  "version": "0.36.0",
+  "version": "0.37.2",
   "description": "Next.js App Router integration for unmap: a server-component-safe <Map> plus the @unmap/react hooks",
   "license": "MIT",
   "keywords": [

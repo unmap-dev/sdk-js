@@ -1,5 +1,23 @@
 # @unmap/core
 
+## 0.37.2
+
+## 0.37.1
+
+## 0.37.0
+
+### Minor Changes
+
+- 31eeefa: Remove legal land and energy, which the API no longer serves (docs/decisions/2026-11-24-retire-legal-land-and-energy.md).
+
+  Breaking for TypeScript callers that named them:
+
+  - `@unmap/core`: `MAP_PROFILES` and `MapProfile` drop `"energy"`. `?profile=energy` is now a `400`.
+  - `@unmap/sdk`: `LayerCapability` drops `"legalLand"` and `"energy"`; `Layer.namespace` drops `"survey"` and `"energy"`. Every `survey.*` and `energy.*` layer id is gone from the catalog and answers `404`.
+  - `@unmap/cli`: `unmap add` no longer knows the `energy-explorer`, `energy-map`, `energy-layer-control`, `energy-popup`, `well-search`, `legal-land-search` and `land-treaty-inspector` registry items, which were removed from the registry.
+
+  `@unmap/geocoding` still exports the legal-land, parcel and energy helpers in this release and drops them in the next one, together with rebuilt Geocode and Land container images that bundle it. They are deprecated: the gateway no longer routes those queries.
+
 ## 0.36.0
 
 ## 0.35.0

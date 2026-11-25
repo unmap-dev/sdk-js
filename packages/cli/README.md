@@ -70,9 +70,9 @@ Items: `map`, `geocoder`, `routing-panel`, `route-line`, `route-steps`, `geojson
 `heatmap-layer`, `arc-layer`, `flow-layer`, `marker-popup`, `map-controls`, `map-themes`,
 `map-context`, `map-layers`, `layer-legend`, `measure`, `map-announcer`, `feature-inspector`, `time-slider`,
 `draw`, `compare-swipe`, `elevation-profile`, `store-locator`, `directions`, `flow-map`,
-`elevation-explorer`, `delivery-tracker`, `census-choropleth`, `land-treaty-inspector`,
-`address-playground`, `energy-explorer`, `energy-map`, `energy-layer-control`, `well-search`,
-`legal-land-search`, `energy-popup`, `treaty-context`, `api-calls`, `api-inspector`,
+`elevation-explorer`, `delivery-tracker`, `census-choropleth`, `address-playground`,
+`ski-resort-explorer`, `view-explorer`, `urban-noise-map`, `alive-route-explorer`,
+`treaty-context`, `api-calls`, `api-inspector`,
 `business-locator-01`, `local-guide-01`,
 `public-notices-01`, `map-story-01`, `map-markers-01`, `map-measure-01`, `map-inspect-01`,
 `map-timeline-01`, `map-draw-01`, `map-compare-01`, `map-elevation-01`, `map-geojson-01`,
@@ -89,7 +89,7 @@ templates, and the other `map-*-01` items are React-only examples; in a Vue or N
 `unmap add` refuses them before changing anything. The refusal links the gallery page, and for an
 example the docs section of the items it is built on, which ship in Vue too.
 
-The nine from `store-locator` to `energy-explorer` are blocks: whole pages that compose the
+The eleven from `store-locator` to `alive-route-explorer` are blocks: whole pages that compose the
 components and run on your key. In a Next.js project, `unmap add store-locator` puts the page at
 `app/store-locator/page.tsx` (or `src/app/…`) and the component in `components/ui/`, and shadcn
 adds `NEXT_PUBLIC_UNMAP_KEY=` to `.env.local` or `.env`. In a Nuxt project the page lands in

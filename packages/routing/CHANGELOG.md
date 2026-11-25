@@ -1,5 +1,25 @@
 # @unmap/routing
 
+## 0.37.2
+
+### Patch Changes
+
+- 001daaf: `RoutingStatus.region` can now be `"us-metro"` as well as `"canada"`: the US car graph released on 2026-11-25 reports itself. The public `GET /routing/status` still describes the Canadian graph.
+  - @unmap/core@0.37.2
+
+## 0.37.1
+
+### Patch Changes
+
+- @unmap/core@0.37.1
+
+## 0.37.0
+
+### Patch Changes
+
+- Updated dependencies [31eeefa]
+  - @unmap/core@0.37.0
+
 ## 0.36.0
 
 ### Patch Changes

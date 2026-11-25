@@ -68,9 +68,9 @@ describe("profile option", () => {
       key: "k",
       style: "muted",
       gateway: "https://g",
-      profile: "energy",
+      profile: "mining",
     });
-    expect(u).toBe("https://g/styles/muted.json?key=k&profile=energy");
+    expect(u).toBe("https://g/styles/muted.json?key=k&profile=mining");
     expect(
       unmapStyle({
         key: "k",
