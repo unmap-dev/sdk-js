@@ -2,7 +2,8 @@
 
 Typed client for the [unmap](https://unmap.dev) routing API: point-to-point routes and
 travel-time isochrones over the Canadian road graph, for driving, trucking, cycling, and walking,
-plus the departure-time transit route contract. No map dependency; works in Node and the browser.
+plus the departure-time transit route contract, and car routing inside ten US metros. No map
+dependency; works in Node and the browser.
 
 ```bash
 npm i @unmap/routing
@@ -20,6 +21,9 @@ route.geometry         // GeoJSON LineString, [lng, lat] coordinates
 
 const bands = await router.isochrone([-114.07, 51.05], { minutes: [10, 20], mode: 'pedestrian' })
 bands.features         // one GeoJSON polygon per minute value
+
+// The US: car only, every point inside one metro (Space Needle to Seattle-Tacoma airport)
+await router.route([-122.3493, 47.6205], [-122.3088, 47.4502], { mode: 'car' })
 ```
 
 Coordinates are always `[lng, lat]`. `mode` is `'auto' | 'car' | 'bicycle' | 'pedestrian' | 'truck' | 'transit'` and defaults
@@ -29,9 +33,15 @@ to `'auto'`; `minutes` is required and takes up to four values of at most 120 mi
 without it. Driving times do not vary with grade at all, which is Valhalla's model, so
 `useHills` on a driving mode is a `400` rather than a no-op. Both methods accept an
 `AbortSignal` as `signal`. A non-2xx response throws a `RouterError` carrying the HTTP `status`
-and, when the body has one, `code`. An endpoint outside Canada is `422` `outside_coverage`.
+and, when the body has one, `code`. An endpoint outside coverage is `422` `outside_coverage`.
 A longitude or latitude outside WGS84 is `400` `invalid_location`, not that code.
 A Canadian trip the graph cannot connect, including Iqaluit to the mainland, is `422` `no_route`.
+
+In the US, `route()`, `isochrone()`, `matrix()`, `match()` and `optimize()` answer by car (`'car'`
+or `'auto'`) when every point is inside one of ten metros: Los Angeles, New York, Miami, SF Bay
+Area, Seattle, Washington DC, Austin, Boston, Denver and Chicago. A US isochrone stops at the edge
+of its metro's graph. Points in two metros are `422` `no_route`; a trip across the Canada-US border,
+or any other mode in the US, is `422` `outside_coverage`. Canada keeps every mode.
 
 Transit requires `departAt` and works on `route()` and `isochrone()`; a transit band can be a
 `MultiPolygon`, and a centre with no scheduled transit nearby throws a `RouterError` with code

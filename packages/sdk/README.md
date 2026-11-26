@@ -2,8 +2,10 @@
 
 One key, the whole [unmap](https://unmap.dev) platform: a worldwide MapLibre GL basemap, Canadian
 geocoding and routing, and the rest of the API behind a single `um_live_` or `um_test_` key.
-The basemap supports 41 upstream Protomaps label-language tags; geocoding and routing remain
-Canada-scoped. Canadian-built, privacy-first.
+The basemap supports 41 upstream Protomaps label-language tags. Geocoding and routing cover
+Canada, plus ten US metros (Los Angeles, New York, Miami, SF Bay Area, Seattle, Washington DC,
+Austin, Boston, Denver, Chicago): US addresses and POIs there, US place names nationwide, and car
+routing inside one metro. Canadian-built, privacy-first.
 
 ```bash
 npm i @unmap/sdk
@@ -28,6 +30,17 @@ await unmap.geocoder.nearby('pharmacy', { near: [-114.07, 51.05] })
 await unmap.router.route([-114.07, 51.05], [-113.99, 51.05], { mode: 'bicycle' })
 await unmap.router.isochrone([-114.07, 51.05], { minutes: [10, 20] })
 ```
+
+A request with no `country` is Canada. Ask for the US by name, or send a point there:
+
+```ts
+await unmap.geocoder.search('Space Needle', { country: 'US' })   // or ['CA', 'US'] for both
+await unmap.geocoder.reverse(-122.3493, 47.6205)                  // the point decides: Seattle
+await unmap.router.route([-122.3493, 47.6205], [-122.3088, 47.4502], { mode: 'car' })
+```
+
+US routing is car only and stays inside one metro: two metros are `422` `no_route`, and the border
+or any other mode in the US is `422` `outside_coverage`.
 
 The SDK also carries the departure-time transit contract:
 
@@ -71,10 +84,10 @@ A `File` goes as multipart, a plain object as GeoJSON, raw bytes as PMTiles. Upl
 delete with a server key (`um_sk_`): a browser key only reads an overlay by id, and the rest is a
 `403` `server_key_required`.
 
-Canadian ski areas, with the Ski add-on:
+Canadian and US ski areas, with the Ski add-on:
 
 ```ts
-const { data, meta } = await unmap.ski.areas({ province: 'BC', activity: 'downhill', q: 'whistler' })
+const { data, meta } = await unmap.ski.areas({ country: 'CA', region: 'BC', activity: 'downhill', q: 'whistler' })
 const { data: area } = await unmap.ski.area(data[0].id) // elevation, runs, lifts, aspect, drive
 const { data: lifts } = await unmap.ski.lifts3d(area.id) // stations, pylons and cable as [lng, lat, z]
 const { data: { features } } = await unmap.ski.features(area.id) // runs and lifts with stable ids
@@ -120,7 +133,7 @@ Everything above is on the `unmap` global: `unmap.Unmap`, `unmap.Geocoder`, `unm
 | `key`       | `string`                | Required.                                                                    |
 | `gateway`   | `string`                | API base URL. Defaults to `https://api.unmap.dev`.                            |
 | `container` | `string \| HTMLElement` | Mount a map here. Omit for geocoding and routing only.                        |
-| `style`     | `string`                | `base` (default), `muted`, `outdoor`, `blueprint`, `blush`, `orchid`, `canopy`, `lagoon`, `tropic`, `sunset`, `bold`, `pastel`, or a full style URL. |
+| `style`     | `string`                | `base` (default), `muted`, `outdoor`, `blueprint`, `blush`, `orchid`, `canopy`, `lagoon`, `tropic`, `sunset`, `bold`, `pastel`, `atlas`, `swiss`, `winter`, or a full style URL. |
 | `mode`      | `string`                | `light` or `dark`. Selects the mode of the named style.                       |
 | `lang`      | `string`                | Basemap label language. Supports the 41 Protomaps language tags (including `ja`, `ko`, `zh-Hans`, and `zh-Hant`); omit to follow the browser's `Accept-Language`. |
 | `theme`     | `string`                | A theme code (`u…` or `ut1.`) from [unmap.dev/create](https://unmap.dev/create). |

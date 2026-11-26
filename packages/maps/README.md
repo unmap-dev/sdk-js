@@ -1,11 +1,11 @@
 # @unmap/maps
 
-MapLibre GL wired to the [unmap](https://unmap.dev) gateway: worldwide vector tiles, twelve
+MapLibre GL wired to the [unmap](https://unmap.dev) gateway: worldwide vector tiles, fifteen
 cartographic styles in light and dark, fonts and sprites, all from one style URL. The basemap
 supports 41 upstream Protomaps label-language tags, including native Japanese, Korean, and
 Simplified/Traditional Chinese glyph stacks. Labels depend on names present in the map data;
-language support does not guarantee every feature has a translation. Geocoding and routing remain
-Canada-scoped. Part of
+language support does not guarantee every feature has a translation. Geocoding and routing cover
+Canada and ten US metros. Part of
 `@unmap/sdk`; install this alone when you want a map and nothing else.
 
 ```bash
