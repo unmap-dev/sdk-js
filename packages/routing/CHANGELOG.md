@@ -1,5 +1,29 @@
 # @unmap/routing
 
+## 0.39.0
+
+### Minor Changes
+
+- 7aa4540: Walks and rides can take a ferry again when you ask: `useFerry` (0 to 1) sets the ferry preference on `route`, `isochrone`, `matrix`, `match` and `optimize`. Walking and cycling still avoid ferries when it is left out; `useFerry: 0.5` restores the engine's normal weight. It is rejected with `avoid: ["ferries"]` and on `mode: "transit"`, whose walking legs now avoid ferries too.
+
+### Patch Changes
+
+- @unmap/core@0.39.0
+
+## 0.38.0
+
+### Patch Changes
+
+- Updated dependencies [a58e012]
+  - @unmap/core@0.38.0
+
+## 0.37.3
+
+### Patch Changes
+
+- 4767bae: Walking and cycling routes (`mode: "pedestrian"` and `mode: "bicycle"`) now avoid ferries by default, as if `avoid: ["ferries"]` were sent, so that option changes nothing on those modes. A ferry is still taken when it is the only way, such as to Bowen Island. Walks that used a ferry as a shortcut, such as the SeaBus or the False Creek ferries, now go round by land; use `mode: "transit"` for those trips.
+  - @unmap/core@0.37.3
+
 ## 0.37.2
 
 ### Patch Changes

@@ -107,6 +107,7 @@ export interface TransitRouteOptions extends SharedRouteOptions {
   truck?: never;
   useHighways?: never;
   useHills?: never;
+  useFerry?: never;
 }
 
 export interface RoadRouteOptions extends SharedRouteOptions {
@@ -123,8 +124,10 @@ export interface RoadRouteOptions extends SharedRouteOptions {
    * feature-gated API because they use Valhalla's exclusion mechanism rather than a weight.
    *
    * `tolls` and `highways` are driving modes only (`auto`, `car`, `truck`); `ferries` applies
-   * to every road mode. `avoid: ["highways"]` and `useHighways` are the same knob at different
-   * resolutions and the gateway rejects both together.
+   * to every road mode, and `pedestrian` and `bicycle` already avoid ferries without it (a ferry
+   * is taken on foot or by bike only when it is the only way; `useFerry` allows them again).
+   * `avoid: ["highways"]` and `useHighways` are the same knob at different resolutions, as are
+   * `avoid: ["ferries"]` and `useFerry`, and the gateway rejects each pair together.
    */
   avoid?: AvoidToken[];
   /**
@@ -157,6 +160,12 @@ export interface RoadRouteOptions extends SharedRouteOptions {
    * baked into the Canada graph at build time.
    */
   useHills?: number;
+  /**
+   * Willingness to take a ferry, 0 (avoid) to 1 (prefer). A preference, not an exclusion.
+   * Omitted, `pedestrian` and `bicycle` avoid ferries (0) and the driving modes use the engine's
+   * 0.5. Send `0.5` to let a walk or ride cross on a ferry again. Not for `mode: "transit"`.
+   */
+  useFerry?: number;
 }
 
 /** Transit options are a separate branch so `departAt` cannot be omitted by accident. */
@@ -228,6 +237,7 @@ function bodyOptions(opts: RouteOptions & StepOptions): Record<string, unknown> 
     ...(opts.avoidAreas != null ? { avoid_areas: opts.avoidAreas } : {}),
     ...(opts.useHighways != null ? { use_highways: opts.useHighways } : {}),
     ...(opts.useHills != null ? { use_hills: opts.useHills } : {}),
+    ...(opts.useFerry != null ? { use_ferry: opts.useFerry } : {}),
     ...truckBody(opts.truck),
   };
 }
@@ -783,6 +793,7 @@ export class Router {
         avoid: opts.avoid?.length ? opts.avoid.join(",") : undefined,
         use_highways: opts.useHighways != null ? String(opts.useHighways) : undefined,
         use_hills: opts.useHills != null ? String(opts.useHills) : undefined,
+        use_ferry: opts.useFerry != null ? String(opts.useFerry) : undefined,
         steps: opts.steps != null ? String(opts.steps) : undefined,
         lang: opts.lang,
         ...truckParams(opts.truck),
@@ -809,6 +820,7 @@ export class Router {
         avoid: opts.avoid?.length ? opts.avoid.join(",") : undefined,
         use_highways: opts.useHighways != null ? String(opts.useHighways) : undefined,
         use_hills: opts.useHills != null ? String(opts.useHills) : undefined,
+        use_ferry: opts.useFerry != null ? String(opts.useFerry) : undefined,
         ...truckParams(opts.truck),
       },
       opts.signal,

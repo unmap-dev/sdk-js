@@ -19,6 +19,7 @@ export const STYLE_NAMES = [
   "atlas",
   "swiss",
   "winter",
+  "sketch",
 ] as const;
 export type StyleName = (typeof STYLE_NAMES)[number];
 

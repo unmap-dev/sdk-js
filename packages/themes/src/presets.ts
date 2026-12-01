@@ -26,4 +26,5 @@ export const STYLE_THEMES: Record<ThemeBase, ThemeDoc> = {
   atlas: { v: 1, name: "atlas", base: "atlas" },
   swiss: { v: 1, name: "swiss", base: "swiss" },
   winter: { v: 1, name: "winter", base: "winter" },
+  sketch: { v: 1, name: "sketch", base: "sketch" },
 };

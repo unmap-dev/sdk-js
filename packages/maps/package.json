@@ -1,6 +1,6 @@
 {
   "name": "@unmap/maps",
-  "version": "0.37.2",
+  "version": "0.39.0",
   "description": "unmap MapLibre GL renderer, wired to the unmap gateway",
   "license": "MIT",
   "keywords": [

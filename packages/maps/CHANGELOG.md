@@ -1,5 +1,31 @@
 # @unmap/maps
 
+## 0.39.0
+
+### Patch Changes
+
+- @unmap/core@0.39.0
+- @unmap/geocoding@0.39.0
+
+## 0.38.0
+
+### Minor Changes
+
+- a58e012: Add the `sketch` style, pen and paper: cream stock, pencil streets that darken with rank, ink-blue water and no fills. Theme code `u0G`.
+
+### Patch Changes
+
+- Updated dependencies [a58e012]
+  - @unmap/core@0.38.0
+  - @unmap/geocoding@0.38.0
+
+## 0.37.3
+
+### Patch Changes
+
+- @unmap/core@0.37.3
+- @unmap/geocoding@0.37.3
+
 ## 0.37.2
 
 ### Patch Changes

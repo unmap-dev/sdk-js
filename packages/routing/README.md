@@ -31,7 +31,8 @@ to `'auto'`; `minutes` is required and takes up to four values of at most 120 mi
 `useHighways` (`0` avoid motorways and trunks, `1` prefer); cycling and walking accept `useHills`
 (`0` avoid climbs even for a longer route, `1` indifferent) and already account for terrain
 without it. Driving times do not vary with grade at all, which is Valhalla's model, so
-`useHills` on a driving mode is a `400` rather than a no-op. Both methods accept an
+`useHills` on a driving mode is a `400` rather than a no-op. Walking and cycling avoid ferries;
+`useFerry: 0.5` lets them cross on one (`0` to `1`, not for transit). Both methods accept an
 `AbortSignal` as `signal`. A non-2xx response throws a `RouterError` carrying the HTTP `status`
 and, when the body has one, `code`. An endpoint outside coverage is `422` `outside_coverage`.
 A longitude or latitude outside WGS84 is `400` `invalid_location`, not that code.

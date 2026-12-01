@@ -116,15 +116,15 @@ has `lden: null`, never 0 dB. The levels are derived from OpenStreetMap and are 
 The same SDK loads from a script tag, with MapLibre already inside it:
 
 ```html
-<link rel="stylesheet" href="https://cdn.unmap.dev/sdk/0.37.2/unmap.css">
+<link rel="stylesheet" href="https://cdn.unmap.dev/sdk/0.39.0/unmap.css">
 <div id="map" style="height: 400px"></div>
-<script src="https://cdn.unmap.dev/sdk/0.37.2/unmap.js"></script>
+<script src="https://cdn.unmap.dev/sdk/0.39.0/unmap.js"></script>
 <script>
   unmap.createMap({ key: 'um_live_...', container: '#map', center: [-114.07, 51.05] })
 </script>
 ```
 
-Everything above is on the `unmap` global: `unmap.Unmap`, `unmap.Geocoder`, `unmap.Router`, `unmap.maplibregl`. Pin the exact version in production; `/sdk/0.37/` follows patches and `/sdk/latest/` follows everything.
+Everything above is on the `unmap` global: `unmap.Unmap`, `unmap.Geocoder`, `unmap.Router`, `unmap.maplibregl`. Pin the exact version in production; `/sdk/0.39/` follows patches and `/sdk/latest/` follows everything.
 
 ## Options
 
@@ -133,7 +133,7 @@ Everything above is on the `unmap` global: `unmap.Unmap`, `unmap.Geocoder`, `unm
 | `key`       | `string`                | Required.                                                                    |
 | `gateway`   | `string`                | API base URL. Defaults to `https://api.unmap.dev`.                            |
 | `container` | `string \| HTMLElement` | Mount a map here. Omit for geocoding and routing only.                        |
-| `style`     | `string`                | `base` (default), `muted`, `outdoor`, `blueprint`, `blush`, `orchid`, `canopy`, `lagoon`, `tropic`, `sunset`, `bold`, `pastel`, `atlas`, `swiss`, `winter`, or a full style URL. |
+| `style`     | `string`                | `base` (default), `muted`, `outdoor`, `blueprint`, `blush`, `orchid`, `canopy`, `lagoon`, `tropic`, `sunset`, `bold`, `pastel`, `atlas`, `swiss`, `winter`, `sketch`, or a full style URL. |
 | `mode`      | `string`                | `light` or `dark`. Selects the mode of the named style.                       |
 | `lang`      | `string`                | Basemap label language. Supports the 41 Protomaps language tags (including `ja`, `ko`, `zh-Hans`, and `zh-Hant`); omit to follow the browser's `Accept-Language`. |
 | `theme`     | `string`                | A theme code (`u…` or `ut1.`) from [unmap.dev/create](https://unmap.dev/create). |

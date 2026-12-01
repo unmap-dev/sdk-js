@@ -1,6 +1,6 @@
 {
   "name": "@unmap/themes",
-  "version": "0.37.2",
+  "version": "0.39.0",
   "description": "unmap theme documents: types, recipes, validation, codec (data-only map themes)",
   "license": "MIT",
   "keywords": [

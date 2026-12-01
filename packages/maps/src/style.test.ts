@@ -12,7 +12,7 @@ describe("unmapStyle", () => {
       `https://g/styles/${style}.json?key=k&mode=dark`,
     );
   });
-  it.each(["winter"])("resolves %s, the fifteenth style", (style) => {
+  it.each(["winter", "sketch"])("resolves %s, a style added after the first fourteen", (style) => {
     expect(unmapStyle({ key: "k", style, gateway: "https://g" })).toBe(`https://g/styles/${style}.json?key=k`);
   });
   it("forwards terrain and its exaggeration", () => {

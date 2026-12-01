@@ -2355,6 +2355,168 @@ export function buildRecipes(
     };
   };
 
+  /**
+   * `sketch` / `light`. Pen and paper: cream `linen` stock, streets in graphite pencil that darkens
+   * with the road's rank, ink-blue water, and nothing else coloured. Parks, woods and every
+   * landcover are paper, because a pencil sketch does not fill: the ground is the page. Buildings
+   * are a faint wash. Casings are the paper itself, so a road reads as a drawn line, not a ribbon.
+   */
+  const SKETCH_LIGHT: Recipe = {
+    background: r.linen[100],
+    earth: r.linen[50],
+    water: r.cobalt[200],
+    parkA: r.linen[50],
+    parkB: r.linen[100],
+    woodA: r.linen[100],
+    woodB: r.linen[200],
+    scrubA: r.linen[50],
+    scrubB: r.linen[100],
+    sand: r.linen[100],
+    beach: r.linen[50],
+    glacier: r.linen[25],
+    institutional: r.linen[100],
+    pedestrian: r.linen[50],
+    aerodrome: r.linen[100],
+    runway: r.linen[300],
+    pier: r.linen[500],
+    buildings: r.linen[200],
+    railway: r.linen[600],
+    boundaries: r.linen[600],
+    roads: {
+      other: r.linen[500],
+      otherCasing: r.linen[50],
+      minor: r.linen[600],
+      minorCasing: r.linen[50],
+      service: r.linen[500],
+      serviceCasing: r.linen[50],
+      major: r.linen[800],
+      majorCasing: r.linen[50],
+      highway: r.linen[900],
+      highwayCasing: r.linen[50],
+      link: r.linen[800],
+      linkCasing: r.linen[50],
+    },
+    tunnelFill: r.linen[200],
+    tunnelCasing: r.linen[50],
+    bridgeCasing: r.linen[700],
+    labels: {
+      city: r.linen[950],
+      cityHalo: r.linen[50],
+      state: r.linen[800],
+      stateHalo: r.linen[50],
+      country: r.linen[800],
+      subplace: r.linen[800],
+      subplaceHalo: r.linen[50],
+      address: r.linen[700],
+      addressHalo: r.linen[50],
+      roadMinor: r.linen[700],
+      roadMinorHalo: r.linen[50],
+      roadMajor: r.linen[900],
+      roadMajorHalo: r.linen[50],
+      ocean: r.cobalt[800],
+    },
+
+    pois: {
+      blue: r.cobalt[800],
+      green: r.linen[800],
+      lapis: r.cobalt[800],
+      pink: r.linen[800],
+      red: r.linen[800],
+      slategray: r.linen[800],
+      tangerine: r.linen[800],
+      turquoise: r.cobalt[800],
+    },
+    landcover: {
+      grassland: r.linen[50],
+      barren: r.linen[100],
+      urban_area: r.linen[100],
+      farmland: r.linen[50],
+      glacier: r.linen[25],
+      scrub: r.linen[50],
+      forest: r.linen[100],
+    },
+  };
+
+  /**
+   * `sketch` / `dark`. The same sheet at night: chalk on a blue-black board. Land is near-black
+   * `linen`, streets are chalk that brightens with rank, water is deep `cobalt`.
+   */
+  const SKETCH_DARK: Recipe = {
+    background: r.linen[1000],
+    earth: r.linen[950],
+    water: r.cobalt[850],
+    parkA: r.linen[950],
+    parkB: r.linen[900],
+    woodA: r.linen[900],
+    woodB: r.linen[850],
+    scrubA: r.linen[950],
+    scrubB: r.linen[900],
+    sand: r.linen[900],
+    beach: r.linen[950],
+    glacier: r.linen[850],
+    institutional: r.linen[900],
+    pedestrian: r.linen[900],
+    aerodrome: r.linen[900],
+    runway: r.linen[800],
+    pier: r.linen[600],
+    buildings: r.linen[900],
+    railway: r.linen[600],
+    boundaries: r.linen[600],
+    roads: {
+      other: r.linen[700],
+      otherCasing: r.linen[950],
+      minor: r.linen[600],
+      minorCasing: r.linen[950],
+      service: r.linen[700],
+      serviceCasing: r.linen[950],
+      major: r.linen[300],
+      majorCasing: r.linen[950],
+      highway: r.linen[100],
+      highwayCasing: r.linen[950],
+      link: r.linen[300],
+      linkCasing: r.linen[950],
+    },
+    tunnelFill: r.linen[900],
+    tunnelCasing: r.linen[950],
+    bridgeCasing: r.linen[950],
+    labels: {
+      city: r.linen[25],
+      cityHalo: r.linen[950],
+      state: r.linen[200],
+      stateHalo: r.linen[950],
+      country: r.linen[200],
+      subplace: r.linen[200],
+      subplaceHalo: r.linen[950],
+      address: r.linen[400],
+      addressHalo: r.linen[950],
+      roadMinor: r.linen[400],
+      roadMinorHalo: r.linen[950],
+      roadMajor: r.linen[100],
+      roadMajorHalo: r.linen[950],
+      ocean: r.cobalt[400],
+    },
+
+    pois: {
+      blue: r.cobalt[400],
+      green: r.linen[300],
+      lapis: r.cobalt[400],
+      pink: r.linen[300],
+      red: r.linen[300],
+      slategray: r.linen[300],
+      tangerine: r.linen[300],
+      turquoise: r.cobalt[400],
+    },
+    landcover: {
+      grassland: r.linen[950],
+      barren: r.linen[900],
+      urban_area: r.linen[900],
+      farmland: r.linen[950],
+      glacier: r.linen[850],
+      scrub: r.linen[950],
+      forest: r.linen[900],
+    },
+  };
+
   return {
     base: { light: BASE_LIGHT, dark: BASE_DARK },
     muted: { light: MUTED_LIGHT, dark: MUTED_DARK },
@@ -2371,6 +2533,7 @@ export function buildRecipes(
     atlas: { light: traditional(false, "light"), dark: traditional(false, "dark") },
     swiss: { light: traditional(true, "light"), dark: traditional(true, "dark") },
     winter: { light: WINTER_LIGHT, dark: WINTER_DARK },
+    sketch: { light: SKETCH_LIGHT, dark: SKETCH_DARK },
   };
 }
 

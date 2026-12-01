@@ -1,5 +1,15 @@
 # @unmap/core
 
+## 0.39.0
+
+## 0.38.0
+
+### Minor Changes
+
+- a58e012: Add the `sketch` style, pen and paper: cream stock, pencil streets that darken with rank, ink-blue water and no fills. Theme code `u0G`.
+
+## 0.37.3
+
 ## 0.37.2
 
 ## 0.37.1

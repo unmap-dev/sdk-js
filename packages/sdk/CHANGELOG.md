@@ -1,5 +1,38 @@
 # @unmap/sdk
 
+## 0.39.0
+
+### Patch Changes
+
+- Updated dependencies [7aa4540]
+  - @unmap/routing@0.39.0
+  - @unmap/core@0.39.0
+  - @unmap/maps@0.39.0
+  - @unmap/geocoding@0.39.0
+  - @unmap/elevation@0.39.0
+
+## 0.38.0
+
+### Patch Changes
+
+- Updated dependencies [a58e012]
+  - @unmap/maps@0.38.0
+  - @unmap/core@0.38.0
+  - @unmap/elevation@0.38.0
+  - @unmap/geocoding@0.38.0
+  - @unmap/routing@0.38.0
+
+## 0.37.3
+
+### Patch Changes
+
+- Updated dependencies [4767bae]
+  - @unmap/routing@0.37.3
+  - @unmap/core@0.37.3
+  - @unmap/maps@0.37.3
+  - @unmap/geocoding@0.37.3
+  - @unmap/elevation@0.37.3
+
 ## 0.37.2
 
 ### Patch Changes

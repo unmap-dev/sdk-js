@@ -1,5 +1,23 @@
 # @unmap/react
 
+## 0.39.0
+
+### Patch Changes
+
+- @unmap/sdk@0.39.0
+
+## 0.38.0
+
+### Patch Changes
+
+- @unmap/sdk@0.38.0
+
+## 0.37.3
+
+### Patch Changes
+
+- @unmap/sdk@0.37.3
+
 ## 0.37.2
 
 ### Patch Changes

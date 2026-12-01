@@ -31,6 +31,7 @@ export const THEME_BASES = [
   "atlas",
   "swiss",
   "winter",
+  "sketch",
 ] as const;
 export type ThemeBase = (typeof THEME_BASES)[number];
 

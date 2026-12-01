@@ -122,6 +122,42 @@ describe("Router", () => {
     expect(urlOf(f)).not.toContain("use_hills");
   });
 
+  it("route serialises useFerry as use_ferry, and omits it when unset", async () => {
+    const f = mockFetch({ distanceMeters: 100, durationSeconds: 60, geometry: { type: "LineString", coordinates: [] } });
+    await new Router({ key: "k", fetch: f }).route([-123.36, 48.42], [-123.38, 48.42], {
+      mode: "pedestrian",
+      useFerry: 0.5,
+    });
+    expect(urlOf(f)).toContain("use_ferry=0.5");
+    const g = mockFetch({ distanceMeters: 100, durationSeconds: 60, geometry: { type: "LineString", coordinates: [] } });
+    await new Router({ key: "k", fetch: g }).route([-123.36, 48.42], [-123.38, 48.42], { mode: "pedestrian" });
+    expect(urlOf(g)).not.toContain("use_ferry");
+  });
+
+  it("isochrone serialises useFerry, including 0", async () => {
+    const f = mockFetch({ type: "FeatureCollection", features: [] });
+    await new Router({ key: "k", fetch: f }).isochrone([-123.36, 48.42], {
+      minutes: [10],
+      mode: "auto",
+      useFerry: 0,
+    });
+    // Exactly 0, not 0.5: a truthiness check on the way out would drop it.
+    expect(new URL(urlOf(f)).searchParams.get("use_ferry")).toBe("0");
+  });
+
+  it("carries useFerry into a POST body", async () => {
+    let seen: RequestInit | undefined;
+    const fetchImpl = (async (_url: string, init: RequestInit) => {
+      seen = init;
+      return new Response(JSON.stringify({ sources_to_targets: [[{ time: 720, distance: 10.2 }]] }), { status: 200 });
+    }) as unknown as typeof fetch;
+    await new Router({ key: "um_test_x", fetch: fetchImpl }).matrix([[-123.36, 48.42]], [[-123.38, 48.42]], {
+      mode: "bicycle",
+      useFerry: 1,
+    });
+    expect(JSON.parse(String(seen!.body))).toMatchObject({ mode: "bicycle", use_ferry: 1 });
+  });
+
   it("isochrone serialises a truck profile the same way", async () => {
     const f = mockFetch({ type: "FeatureCollection", features: [] });
     await new Router({ key: "k", fetch: f }).isochrone([-114, 51], {

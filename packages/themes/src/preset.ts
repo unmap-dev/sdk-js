@@ -60,6 +60,7 @@ const STYLE_SLOTS: readonly (ThemeBase | null)[] = [
   "atlas",
   "swiss",
   "winter",
+  "sketch",
 ];
 
 const STYLE_BITS = 5n;
