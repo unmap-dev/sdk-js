@@ -31,6 +31,11 @@ export interface Lifts3dDocument {
   terrain_release: string;
   area_id: string;
   lifts: Lift3d[];
+  /**
+   * Present, with `lifts: []`, on an umbrella domain whose lifts are too many for one file
+   * (Dolomiti Superski): `areas` are the areas it contains, whose own files hold them.
+   */
+  omitted?: { reason: "too_large"; lifts: number; areas: string[] };
 }
 
 /** RGBA, 0–255 per channel, as deck.gl takes colours. */
