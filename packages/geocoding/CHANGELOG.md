@@ -1,5 +1,11 @@
 # @unmap/geocoding
 
+## 0.40.0
+
+### Patch Changes
+
+- @unmap/core@0.40.0
+
 ## 0.39.0
 
 ### Patch Changes

@@ -1,5 +1,12 @@
 # @unmap/react
 
+## 0.40.0
+
+### Patch Changes
+
+- Updated dependencies [015a285]
+  - @unmap/sdk@0.40.0
+
 ## 0.39.0
 
 ### Patch Changes

@@ -84,10 +84,11 @@ A `File` goes as multipart, a plain object as GeoJSON, raw bytes as PMTiles. Upl
 delete with a server key (`um_sk_`): a browser key only reads an overlay by id, and the rest is a
 `403` `server_key_required`.
 
-Canadian and US ski areas, with the Ski add-on:
+Canadian, US and Alpine (France, Switzerland, Austria, Italy, Germany) ski areas, with the Ski add-on:
 
 ```ts
 const { data, meta } = await unmap.ski.areas({ country: 'CA', region: 'BC', activity: 'downhill', q: 'whistler' })
+const { data: alps } = await unmap.ski.areas({ country: 'AT', region: '7' }) // Tyrol: an Alpine region needs its country
 const { data: area } = await unmap.ski.area(data[0].id) // elevation, runs, lifts, aspect, drive
 const { data: lifts } = await unmap.ski.lifts3d(area.id) // stations, pylons and cable as [lng, lat, z]
 const { data: { features } } = await unmap.ski.features(area.id) // runs and lifts with stable ids
@@ -116,15 +117,15 @@ has `lden: null`, never 0 dB. The levels are derived from OpenStreetMap and are 
 The same SDK loads from a script tag, with MapLibre already inside it:
 
 ```html
-<link rel="stylesheet" href="https://cdn.unmap.dev/sdk/0.39.0/unmap.css">
+<link rel="stylesheet" href="https://cdn.unmap.dev/sdk/0.40.0/unmap.css">
 <div id="map" style="height: 400px"></div>
-<script src="https://cdn.unmap.dev/sdk/0.39.0/unmap.js"></script>
+<script src="https://cdn.unmap.dev/sdk/0.40.0/unmap.js"></script>
 <script>
   unmap.createMap({ key: 'um_live_...', container: '#map', center: [-114.07, 51.05] })
 </script>
 ```
 
-Everything above is on the `unmap` global: `unmap.Unmap`, `unmap.Geocoder`, `unmap.Router`, `unmap.maplibregl`. Pin the exact version in production; `/sdk/0.39/` follows patches and `/sdk/latest/` follows everything.
+Everything above is on the `unmap` global: `unmap.Unmap`, `unmap.Geocoder`, `unmap.Router`, `unmap.maplibregl`. Pin the exact version in production; `/sdk/0.40/` follows patches and `/sdk/latest/` follows everything.
 
 ## Options
 

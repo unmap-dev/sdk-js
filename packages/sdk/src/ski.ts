@@ -1,7 +1,7 @@
 import { DEFAULT_GATEWAY, UnmapError, fetchWithRetry, parseRetryAfter, type RetryPolicy } from "@unmap/core";
 
 /**
- * Canadian and US ski areas (`/ski/areas`, `/ski/areas/{id}`), their 3D lifts
+ * Canadian, US and Alpine (France, Switzerland, Austria, Italy, Germany) ski areas (`/ski/areas`, `/ski/areas/{id}`), their 3D lifts
  * (`/ski/areas/{id}/lifts-3d`) and their runs and lifts with stable ids
  * (`/ski/areas/{id}/features`), behind the Ski add-on.
  *
@@ -18,6 +18,9 @@ import { DEFAULT_GATEWAY, UnmapError, fetchWithRetry, parseRetryAfter, type Retr
  */
 
 export type SkiActivity = "downhill" | "nordic";
+
+/** The countries with ski areas: Canada, the US, and the Alps in France, Switzerland, Austria, Italy and Germany. */
+export type SkiCountry = "CA" | "US" | "FR" | "CH" | "AT" | "IT" | "DE";
 
 /** The eight compass directions the aspect histogram is binned into. */
 export type SkiAspectDirection = "n" | "ne" | "e" | "se" | "s" | "sw" | "w" | "nw";
@@ -38,11 +41,15 @@ export interface SkiArea {
   /** The OSM ski-area objects the area comes from (`way/123`, `relation/45`), or a cluster's lift ways. */
   osm_ids: string[];
   name: string;
-  /** ISO 3166-1 alpha-2 country: `CA` or `US`. */
-  country: string;
-  /** ISO 3166-2 subdivision without the country prefix: `BC`, `QC`, `VT`, `CO`. */
+  /** ISO 3166-1 alpha-2 country: `CA`, `US`, `FR`, `CH`, `AT`, `IT` or `DE`. A domain across a border gets the country most of its runs and lifts are in. */
+  country: SkiCountry;
+  /**
+   * ISO 3166-2 subdivision without the country prefix: `BC`, `QC`, `VT`, `CO`; in the Alps an
+   * Austrian Bundesland `1`-`9`, a Swiss canton (`VS`), a French region (`ARA`), an Italian region
+   * number (`21`) or province (`BZ`, `TN`) or a German Land (`BY`).
+   */
   region: string;
-  /** The nearest town: our reverse geocoder in Canada, the nearest OSM town in the same state in the US. */
+  /** The nearest town: our reverse geocoder in Canada, the nearest OSM city, town or village in the same state or country elsewhere. */
   locality: string;
   /** Representative point, [lng, lat]. */
   location: [number, number];
@@ -62,7 +69,7 @@ export interface SkiArea {
   aspect: Record<SkiAspectDirection, number>;
   /**
    * Fastest drive from the nearest of the three closest census metropolitan areas of 100,000 or
-   * more. Null when none is within the routing engine's matrix limit, and for every US area.
+   * more. Null when none is within the routing engine's matrix limit, and for every area outside Canada.
    */
   drive: { from: string; minutes: number } | null;
   /**
@@ -71,6 +78,11 @@ export interface SkiArea {
    * releases built before 2026-11-16.
    */
   name_source?: { source: "openstreetmap" | "wikidata" | "bc-ski-resorts"; id: string; licence: string } | null;
+  /**
+   * On an umbrella domain (Ski amadé, Dolomiti Superski, Les Trois Vallées): the ids of the areas
+   * that are at least 90% inside it. Both it and they are listed; hide the umbrella for one count.
+   */
+  contains?: string[];
   source: string;
   licence: string;
 }
@@ -104,9 +116,13 @@ export interface SkiResponse<T> {
 }
 
 export interface SkiAreasOptions {
-  /** `CA` or `US`. */
-  country?: "CA" | "US";
-  /** Subdivision code without the country prefix: a province or territory (`BC`, `QC`) or a state (`VT`). */
+  country?: SkiCountry;
+  /**
+   * Subdivision code without the country prefix: a province or territory (`BC`, `QC`), a state
+   * (`VT`), or in the Alps a Bundesland `7`, canton `VS`, region `ARA`, `21`, province `BZ` or Land
+   * `BY`. With no `country` it is read as a Canadian province or US state only (`TN` is
+   * Tennessee): an Alpine region needs its `country`.
+   */
   region?: string;
   activity?: SkiActivity;
   /** [west, south, east, north] in degrees; matches on the area's representative point. */
@@ -145,6 +161,11 @@ export interface SkiLifts3d {
   /** The terrain release the heights were sampled from. Draw on the same one. */
   terrain_release: string;
   lifts: SkiLift3d[];
+  /**
+   * Present, with `lifts: []`, on an umbrella domain whose lifts are too many for one file
+   * (Dolomiti Superski): `areas` are the areas it contains, whose own files hold them.
+   */
+  omitted?: { reason: "too_large"; lifts: number; areas: string[] };
 }
 
 /** A [lng, lat] position in WGS84 degrees. */
@@ -241,7 +262,7 @@ async function errorFrom(res: Response, path: string): Promise<SkiError> {
   return new SkiError(res.status, reason ? `${reason} (${fallback})` : fallback, code, retryAfter, addon);
 }
 
-/** Canadian ski areas. Needs the Ski add-on. */
+/** Canadian, US and Alpine ski areas. Needs the Ski add-on. */
 export class Ski {
   private readonly key: string;
   private readonly base: string;

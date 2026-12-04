@@ -114,7 +114,7 @@ export class Unmap {
   readonly layers: Catalog;
   /** Your own GeoJSON and PMTiles overlays, stored against this key. */
   readonly byod: Byod;
-  /** Canadian ski areas and their 3D lifts. Needs the Ski add-on; the data is ODbL (OpenStreetMap). */
+  /** Canadian, US and Alpine ski areas and their 3D lifts. Needs the Ski add-on; the data is ODbL (OpenStreetMap). */
   readonly ski: Ski;
   /** Modelled urban noise for Canada's 41 census metropolitan areas. Needs the Urban Noise add-on; the data is ODbL. */
   readonly noise: Noise;

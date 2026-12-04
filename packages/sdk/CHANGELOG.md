@@ -1,5 +1,19 @@
 # @unmap/sdk
 
+## 0.40.0
+
+### Minor Changes
+
+- 015a285: Ski areas now cover the Alps. `unmap.ski.areas()` takes `country: "FR" | "CH" | "AT" | "IT" | "DE"` beside `CA` and `US`, with the Alpine `region` codes (an Austrian Bundesland `7`, a Swiss canton `VS`, a French region `ARA`, an Italian region `21` or province `BZ`, a German Land `BY`). A bare `region` is still read as a Canadian province or US state, so an Alpine region needs its `country`. `SkiArea.country` is now the `SkiCountry` union, `SkiArea.contains` lists the areas inside an umbrella domain, and `SkiLifts3d.omitted` marks an umbrella whose lifts are too many for one file.
+
+### Patch Changes
+
+- @unmap/core@0.40.0
+- @unmap/maps@0.40.0
+- @unmap/geocoding@0.40.0
+- @unmap/routing@0.40.0
+- @unmap/elevation@0.40.0
+
 ## 0.39.0
 
 ### Patch Changes
