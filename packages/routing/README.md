@@ -2,7 +2,7 @@
 
 Typed client for the [unmap](https://unmap.dev) routing API: point-to-point routes and
 travel-time isochrones over the Canadian road graph, for driving, trucking, cycling, and walking,
-plus the departure-time transit route contract, and car routing inside ten US metros. No map
+plus the departure-time transit route contract, and car, bicycle and walking routing inside ten US metros. No map
 dependency; works in Node and the browser.
 
 ```bash
@@ -22,7 +22,7 @@ route.geometry         // GeoJSON LineString, [lng, lat] coordinates
 const bands = await router.isochrone([-114.07, 51.05], { minutes: [10, 20], mode: 'pedestrian' })
 bands.features         // one GeoJSON polygon per minute value
 
-// The US: car only, every point inside one metro (Space Needle to Seattle-Tacoma airport)
+// The US: car, bicycle and walking, every point inside one metro (Space Needle to Seattle-Tacoma airport)
 await router.route([-122.3493, 47.6205], [-122.3088, 47.4502], { mode: 'car' })
 ```
 
@@ -39,10 +39,10 @@ A longitude or latitude outside WGS84 is `400` `invalid_location`, not that code
 A Canadian trip the graph cannot connect, including Iqaluit to the mainland, is `422` `no_route`.
 
 In the US, `route()`, `isochrone()`, `matrix()`, `match()` and `optimize()` answer by car (`'car'`
-or `'auto'`) when every point is inside one of ten metros: Los Angeles, New York, Miami, SF Bay
+or `'auto'`), bicycle or on foot, with terrain grade on the last two, when every point is inside one of ten metros: Los Angeles, New York, Miami, SF Bay
 Area, Seattle, Washington DC, Austin, Boston, Denver and Chicago. A US isochrone stops at the edge
 of its metro's graph. Points in two metros are `422` `no_route`; a trip across the Canada-US border,
-or any other mode in the US, is `422` `outside_coverage`. Canada keeps every mode.
+or truck or transit in the US, is `422` `outside_coverage`. Canada keeps every mode.
 
 Transit requires `departAt` and works on `route()` and `isochrone()`; a transit band can be a
 `MultiPolygon`, and a centre with no scheduled transit nearby throws a `RouterError` with code

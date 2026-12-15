@@ -4,8 +4,8 @@ One key, the whole [unmap](https://unmap.dev) platform: a worldwide MapLibre GL 
 geocoding and routing, and the rest of the API behind a single `um_live_` or `um_test_` key.
 The basemap supports 41 upstream Protomaps label-language tags. Geocoding and routing cover
 Canada, plus ten US metros (Los Angeles, New York, Miami, SF Bay Area, Seattle, Washington DC,
-Austin, Boston, Denver, Chicago): US addresses and POIs there, US place names nationwide, and car
-routing inside one metro. Canadian-built, privacy-first.
+Austin, Boston, Denver, Chicago): US addresses and POIs there, US place names nationwide, and car,
+bike and walking routing inside one metro. Canadian-built, privacy-first.
 
 ```bash
 npm i @unmap/sdk
@@ -39,8 +39,9 @@ await unmap.geocoder.reverse(-122.3493, 47.6205)                  // the point d
 await unmap.router.route([-122.3493, 47.6205], [-122.3088, 47.4502], { mode: 'car' })
 ```
 
-US routing is car only and stays inside one metro: two metros are `422` `no_route`, and the border
-or any other mode in the US is `422` `outside_coverage`.
+US routing is car, bicycle and walking, with terrain grade on the last two, and stays inside one
+metro: two metros are `422` `no_route`, and the border, truck or transit in the US is `422`
+`outside_coverage`.
 
 The SDK also carries the departure-time transit contract:
 
@@ -117,9 +118,9 @@ has `lden: null`, never 0 dB. The levels are derived from OpenStreetMap and are 
 The same SDK loads from a script tag, with MapLibre already inside it:
 
 ```html
-<link rel="stylesheet" href="https://cdn.unmap.dev/sdk/0.40.0/unmap.css">
+<link rel="stylesheet" href="https://cdn.unmap.dev/sdk/0.40.1/unmap.css">
 <div id="map" style="height: 400px"></div>
-<script src="https://cdn.unmap.dev/sdk/0.40.0/unmap.js"></script>
+<script src="https://cdn.unmap.dev/sdk/0.40.1/unmap.js"></script>
 <script>
   unmap.createMap({ key: 'um_live_...', container: '#map', center: [-114.07, 51.05] })
 </script>

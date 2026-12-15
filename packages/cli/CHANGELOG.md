@@ -1,5 +1,12 @@
 # @unmap/cli
 
+## 0.40.1
+
+### Patch Changes
+
+- @unmap/core@0.40.1
+- @unmap/geocoding@0.40.1
+
 ## 0.40.0
 
 ### Patch Changes

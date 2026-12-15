@@ -1,5 +1,13 @@
 # @unmap/next
 
+## 0.40.1
+
+### Patch Changes
+
+- Updated dependencies [325850b]
+  - @unmap/sdk@0.40.1
+  - @unmap/react@0.40.1
+
 ## 0.40.0
 
 ### Patch Changes

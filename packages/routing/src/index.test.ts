@@ -469,7 +469,7 @@ describe("Router.optimize", () => {
     const fetchImpl = (async () =>
       new Response(
         JSON.stringify({
-          error: "outside Canadian coverage",
+          error: "outside coverage",
           code: "outside_coverage",
         }),
         { status: 422 },

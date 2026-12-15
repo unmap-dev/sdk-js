@@ -1,5 +1,17 @@
 # @unmap/sdk
 
+## 0.40.1
+
+### Patch Changes
+
+- 325850b: US routing now supports bicycle and pedestrian as well as car. In the ten US metros, `route()`, `isochrone()`, `matrix()`, `match()` and `optimize()` answer `mode: 'bicycle'` and `mode: 'pedestrian'` with terrain grade, and `useHills` (0 to 1) applies there as in Canada. Truck and transit are still `422` `outside_coverage` in the US, with the message "US routing covers car, bicycle and walking: mode must be car, auto, bicycle or pedestrian".
+- Updated dependencies [325850b]
+  - @unmap/routing@0.40.1
+  - @unmap/core@0.40.1
+  - @unmap/maps@0.40.1
+  - @unmap/geocoding@0.40.1
+  - @unmap/elevation@0.40.1
+
 ## 0.40.0
 
 ### Minor Changes
