@@ -21,7 +21,7 @@ function fakeMap(options: { zoom?: number; antialias?: boolean; sources?: string
   const features = { "unmap/landuse": [{ geometry: woods }], "unmap/earth": [{ geometry: woods }], ...options.features };
   const map = {
     getZoom: () => options.zoom ?? 15,
-    getBounds: () => ({ getWest: () => W - 1, getSouth: () => S - 1, getEast: () => E + 1, getNorth: () => N + 1 }),
+    getBounds: () => ({ getWest: () => W + 0.001, getSouth: () => S + 0.001, getEast: () => E - 0.001, getNorth: () => N - 0.001 }),
     unproject: () => CENTRE,
     getCanvas: () => ({ clientWidth: 800, clientHeight: 600, getContext: () => ({ getContextAttributes: () => ({ antialias: options.antialias ?? true }) }) }),
     getSource: (id: string) => (sources.has(id) ? {} : undefined),
@@ -54,7 +54,7 @@ function fakeMap(options: { zoom?: number; antialias?: boolean; sources?: string
 }
 
 /** The layers the overlay holds now. */
-const layersOf = (overlay: unknown) => ((overlay as { _props: { layers?: unknown[] } })._props.layers ?? []) as Array<{ id: string; props: { beforeId?: string; data: { length: number } } }>;
+const layersOf = (overlay: unknown) => ((overlay as { _props: { layers?: unknown[] } })._props.layers ?? []) as Array<{ id: string; props: { mesh: unknown; beforeId?: string; data: { length: number } } }>;
 
 beforeEach(() => {
   vi.stubGlobal("requestAnimationFrame", () => 0);
@@ -69,10 +69,33 @@ describe("showTrees", () => {
     const stop = showTrees(map, { onCount: (n) => counts.push(n) });
     expect(added).toHaveLength(1);
     const layers = layersOf(added[0]);
-    expect(layers.map((layer) => layer.id)).toContain(`unmap-trees-${TILE.z}/${TILE.x}/${TILE.y}`);
+    expect(layers.map((layer) => layer.id)).toContain(`unmap-trees-${TILE.z}/${TILE.x}/${TILE.y}-fir`);
     expect(layers.every((layer) => layer.props.beforeId === "places")).toBe(true);
     expect(counts.at(-1)).toBeGreaterThan(5000);
     stop();
+  });
+
+  it("uses winter models on ski maps and keeps the same instances through detail changes", () => {
+    const options = { zoom: 13.8, sources: ["unmap", "overlay:ski"] };
+    const { map, added, listeners } = fakeMap(options);
+    const stop = showTrees(map);
+    const far = layersOf(added[0]);
+    expect(far.some((layer) => layer.id.endsWith("-hardwood"))).toBe(true);
+    options.zoom = 16.5;
+    listeners.idle![0]!();
+    const layers = layersOf(added[0]);
+    expect(layers.some((layer) => layer.id.startsWith("unmap-shade-"))).toBe(true);
+    const near = layers.filter((layer) => layer.id.startsWith("unmap-trees-"));
+    expect(near.map((layer) => layer.id)).toEqual(far.map((layer) => layer.id));
+    expect(near[0]!.props.data).toBe(far[0]!.props.data);
+    expect(near[0]!.props.mesh).not.toBe(far[0]!.props.mesh);
+    stop();
+  });
+
+  it("can keep green firs on a ski map", () => {
+    const { map, added } = fakeMap({ sources: ["unmap", "overlay:ski"] });
+    showTrees(map, { winter: false });
+    expect(layersOf(added[0]).map((l) => l.id)).toEqual([`unmap-trees-${TILE.z}/${TILE.x}/${TILE.y}-fir`]);
   });
 
   it("draws nothing below the trees' zoom", () => {

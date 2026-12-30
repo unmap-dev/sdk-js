@@ -1,5 +1,15 @@
 # @unmap/sdk
 
+## 0.41.0
+
+### Patch Changes
+
+- @unmap/core@0.41.0
+- @unmap/maps@0.41.0
+- @unmap/geocoding@0.41.0
+- @unmap/routing@0.41.0
+- @unmap/elevation@0.41.0
+
 ## 0.40.1
 
 ### Patch Changes

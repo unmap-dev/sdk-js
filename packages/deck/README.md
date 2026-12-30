@@ -34,9 +34,16 @@ map.on("load", async () => {
 - `liftCablesLayer(lifts, opts?)` is a `PathLayer` of each lift's cable at its baked height,
   coloured by `aerialway` (`LIFT_COLORS`, overridable with `colors`). Width is 2 px by
   default; pass `width` and `widthUnits: "meters"` for real size.
+- `createLiftScene(lifts, opts?)` builds paired ropes, towers, terminals and vehicles for
+  chairlifts, gondolas and mixed lifts. Other lifts keep a single cable. Set
+  `overlay.setLayers(scene.frame(elapsedSeconds))` on each animation tick, or render one frame
+  when `scene.moving` is false. Reuse the scene and clock, pausing time for hidden pages and
+  reduced motion. The optional `running(lift)` callback parks vehicles when false. All supported
+  lifts move by default. Vehicle spacing, speed and models are illustrative. Pass the terrain
+  `exaggeration` and optionally a `ground(lng, lat)` sample in rendered metres for tower feet.
 - `liftModelsLayer(lifts, { models })` returns one `ScenegraphLayer` per kind (`pylon`,
   `station`) that has a glTF URL in `models`. Each model is placed at a tower or station and
-  turned to face along the line. No models ship with this package. glTF models are Y-up: they
+  turned to face along the line. Supply your own glTF models for this helper. glTF models are Y-up: they
   are rolled 90° onto deck.gl's Z-up axis and yawed by `-bearing`. If a model faces another way,
   correct it with `yawOffset`. `liftModelInstances(lifts)` returns the same placements as plain
   data.
@@ -47,10 +54,12 @@ map.on("load", async () => {
   `schema_mismatch`, when the body is not an `unmap.ski-lifts-3d.v1` document. The key goes
   in the gateway URL only.
 - `bakedZ(point, exaggeration = 1)` gives the height to draw a baked point at.
-- `showTrees(map, opts?)` draws the basemap's woods (`landuse` `wood` and `forest`) as low-poly
-  conifers standing on the terrain and returns the function that takes them off. From zoom 13.5
-  (`TREES_MIN_ZOOM`) in, within 4 km of the ground the camera looks at, one `SimpleMeshLayer` per
-  z14 tile through `createDeckOverlay`, so it shares the overlay with any lifts. Water and
+- `showTrees(map, opts?)` draws the basemap's woods (`landuse` `wood` and `forest`) as 3D trees.
+  Call the returned function to remove them. Snowy firs and bare hardwoods appear by default on
+  maps with the ski overlay. Other maps show green firs. Set `winter` to override this choice.
+  Trees appear at zoom 13.5 (`TREES_MIN_ZOOM`) within 4 km of the camera focus. Each z14 tile
+  uses a `SimpleMeshLayer` per tree type. Nearby trees gain branch detail as you zoom in and
+  cast soft contact shadows in winter. Trees and lifts share a `createDeckOverlay`. Water and
   buildings are cut out and strips cleared along roads, railways and rivers, and along
   `SKI_TREE_CLEARANCE` (the `ski` overlay's runs and lifts, skipped on a map without it); pass
   `clear` to clear your own lines instead. Nothing is fetched: it reads the tiles the map has

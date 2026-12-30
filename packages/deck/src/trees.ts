@@ -222,13 +222,13 @@ export interface TileTrees {
   crown: Float32Array;
   /** Turn about the vertical, degrees: so the faceted crowns do not all line up. */
   yaw: Float32Array;
-  /** 0 to 255: which of the greens the tree is drawn in. */
+  /** 0 to 255, used to vary the tree’s tint and form. */
   shade: Uint8Array;
 }
 
 /**
  * Put trees on a tile: at most one per grid cell, jittered inside it, where the mask allows.
- * Heights run 8 to 22 m, crowns about a quarter of the height across, so a stand reads as boreal
+ * Heights run 8 to 22 m, crown radii about a quarter of the height, so a stand reads as boreal
  * spruce and fir from the air. Everything is a hash of the tile and the cell.
  */
 export function placeTrees(tile: TileId, mask: Uint8Array, maskSize: number, density = DENSITY): TileTrees {
@@ -305,17 +305,38 @@ export function boxesOverlap(a: readonly number[], b: readonly number[]): boolea
   return a[0]! <= b[2]! && b[0]! <= a[2]! && a[1]! <= b[3]! && b[1]! <= a[3]!;
 }
 
-/** The greens a tree is drawn in, darkest first: spruce, fir and pine as seen on a winter map. */
-export const TREE_GREENS: ReadonlyArray<readonly [number, number, number]> = [
-  [34, 66, 48],
-  [42, 78, 54],
-  [52, 88, 58],
-  [62, 96, 64],
-  [46, 74, 62],
+/** Bilinear noise in world coordinates keeps stands continuous across z14 tile borders. */
+function stand(x: number, y: number): number {
+  const i = Math.floor(x), j = Math.floor(y);
+  const row = (k: number) => unit(hash32(i, k)) * (1 - (x - i)) + unit(hash32(i + 1, k)) * (x - i);
+  return row(j) * (1 - (y - j)) + row(j + 1) * (y - j);
+}
+
+/** Group indices once for instancing. Stands are illustrative, independent of zoom and tile order. */
+export function treeGroups(tile: TileId, trees: TileTrees, winter: boolean) {
+  const fir: number[] = [];
+  const hardwood: number[] = [];
+  const cells = 2 ** (tile.z + 3);
+  for (let i = 0; i < trees.count; i++) {
+    if (winter) {
+      const [u, v] = lngLatToWorld(trees.lngLat[2 * i]!, trees.lngLat[2 * i + 1]!);
+      const mix = stand(u * cells, v * cells);
+      if (mix > 0.54 + 0.19 * (trees.shade[i]! / 255)) {
+        hardwood.push(i);
+        continue;
+      }
+    }
+    fir.push(i);
+  }
+  return { fir, hardwood };
+}
+
+/** The mesh carries the colour of bark, needles and snow. Tint whole trees independently. */
+const TINTS: [number, number, number, number][] = [
+  [226, 241, 248, 255], [179, 204, 216, 255], [250, 255, 250, 255],
+  [165, 190, 190, 255], [211, 227, 221, 255],
 ];
 
-/** A tree's colour from its shade, as RGBA. */
-export function treeColor(shade: number): [number, number, number, number] {
-  const [r, g, b] = TREE_GREENS[shade % TREE_GREENS.length]!;
-  return [r, g, b, 255];
+export function treeColor(shade: number) {
+  return TINTS[shade % TINTS.length]!;
 }

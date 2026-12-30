@@ -1,6 +1,6 @@
 /**
- * 3D trees on an unmap map: the basemap's woods drawn as small faceted conifers standing on the
- * terrain, from zoom 13.5 in, near the camera. One deck.gl `SimpleMeshLayer` per z14 tile, through
+ * 3D trees on an unmap map: the basemap's woods drawn as instanced trees standing on the
+ * terrain, from zoom 13.5 in, near the camera. One deck.gl `SimpleMeshLayer` per kind per z14 tile, through
  * `createDeckOverlay` (so they share the map's one interleaved overlay with any 3D lifts).
  *
  * Nothing is fetched: the woods, the water, the buildings, the roads, and the `ski` overlay's runs
@@ -11,6 +11,8 @@
 
 import { SimpleMeshLayer } from "@deck.gl/mesh-layers";
 import type { Map as MaplibreMap } from "maplibre-gl";
+import { treeMesh, type TreeKind, type Detail } from "./tree-mesh";
+import { TreeShadeLayer, shadeMesh, shadeTransforms } from "./tree-shade";
 import { openOverlay, type DeckOverlay, type DeckOverlayMap } from "./overlay";
 import {
   TREES_MIN_ZOOM,
@@ -21,6 +23,7 @@ import {
   tileTrees,
   tilesAround,
   treeColor,
+  treeGroups,
   type Ring,
   type TileId,
   type TileTrees,
@@ -68,35 +71,6 @@ const FRAME_BUDGET_MS = 10;
 
 /** Tiles kept, placed, beyond the ones on screen. */
 const CACHE_TILES = 96;
-
-/** A faceted spruce one metre tall and one metre in radius: three stacked cones, flat-shaded. */
-export function coniferMesh(sides = 7): { positions: Float32Array; normals: Float32Array } {
-  const tiers: Array<[number, number, number]> = [
-    [0, 0.52, 1],
-    [0.3, 0.8, 0.72],
-    [0.56, 1, 0.44],
-  ];
-  const positions: number[] = [];
-  const normals: number[] = [];
-  for (const [base, top, radius] of tiers) {
-    for (let k = 0; k < sides; k++) {
-      const a0 = (k / sides) * Math.PI * 2;
-      const a1 = ((k + 1) / sides) * Math.PI * 2;
-      const p0 = [Math.cos(a0) * radius, Math.sin(a0) * radius, base];
-      const p1 = [Math.cos(a1) * radius, Math.sin(a1) * radius, base];
-      const p2 = [0, 0, top];
-      // Face normal, outward and up.
-      const ux = p1[0]! - p0[0]!, uy = p1[1]! - p0[1]!, uz = p1[2]! - p0[2]!;
-      const vx = p2[0]! - p0[0]!, vy = p2[1]! - p0[1]!, vz = p2[2]! - p0[2]!;
-      let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
-      const length = Math.hypot(nx, ny, nz) || 1;
-      nx /= length; ny /= length; nz /= length;
-      positions.push(...p0, ...p1, ...p2);
-      for (let i = 0; i < 3; i++) normals.push(nx, ny, nz);
-    }
-  }
-  return { positions: Float32Array.from(positions), normals: Float32Array.from(normals) };
-}
 
 type Geometry = { type: string; coordinates: unknown };
 type Box = [number, number, number, number];
@@ -178,8 +152,8 @@ interface PlacedTile extends TileTrees {
   sampledAt: number;
   /** Bumped when `z` changes, so deck.gl re-reads the positions. */
   version: number;
-  /** The `data` deck.gl is given: the same object for as long as the tile's trees are the same. */
-  data: { length: number };
+  groups: ReturnType<typeof treeGroups>;
+  shadeIndices?: number[];
 }
 
 function sampleHeights(map: TreesMap, tile: PlacedTile, zoom: number): void {
@@ -192,6 +166,8 @@ function sampleHeights(map: TreesMap, tile: PlacedTile, zoom: number): void {
 }
 
 export interface ShowTreesOptions {
+  /** Snow on the boughs and stands of bare hardwoods. Defaults to true on maps with the ski overlay. */
+  winter?: boolean;
   /** The most trees drawn at once. Defaults to 180,000, or 60,000 on a touch screen. */
   budget?: number;
   /**
@@ -228,25 +204,34 @@ export function showTrees(map: DeckOverlayMap, options: ShowTreesOptions = {}): 
 
   // Under the labels, so place names and the ski overlay's labels stay readable over the woods.
   const beforeId = options.beforeId ?? map.getStyle()?.layers?.find((layer) => layer.type === "symbol")?.id;
-  const mesh = coniferMesh();
-  const geometry = { attributes: { POSITION: { value: mesh.positions, size: 3 }, NORMAL: { value: mesh.normals, size: 3 } } };
-  const makeLayer = (tile: PlacedTile) =>
-    new SimpleMeshLayer<unknown>({
-      id: `unmap-trees-${tile.key}`,
-      data: tile.data as never,
-      mesh: geometry as never,
+  const winter = options.winter ?? !!map.getSource("overlay:ski");
+  const meshes = new Map<string, ReturnType<typeof treeMesh>>();
+  function geometry(kind: TreeKind, detail: Detail) {
+    const key = kind + detail;
+    let mesh = meshes.get(key);
+    if (!mesh) {
+      mesh = treeMesh(kind, detail, winter);
+      meshes.set(key, mesh);
+    }
+    return mesh;
+  }
+
+  const makeLayer = (tile: PlacedTile, kind: TreeKind, detail: Detail) =>
+    new SimpleMeshLayer<number>({
+      id: `unmap-trees-${tile.key}-${kind}`,
+      data: tile.groups[kind],
+      mesh: geometry(kind, detail),
       pickable: false,
+      material: false,
       ...(beforeId ? { beforeId } : {}),
-      getPosition: ((_: unknown, { index, target }: { index: number; target: number[] }) => {
-        target[0] = tile.lngLat[index * 2]!;
-        target[1] = tile.lngLat[index * 2 + 1]!;
-        target[2] = tile.z[index]!;
-        return target;
-      }) as never,
-      getScale: ((_: unknown, { index }: { index: number }) => [tile.crown[index]!, tile.crown[index]!, tile.height[index]! + SINK_M]) as never,
-      getOrientation: ((_: unknown, { index }: { index: number }) => [0, tile.yaw[index]!, 0]) as never,
-      getColor: ((_: unknown, { index }: { index: number }) => treeColor(tile.shade[index]!)) as never,
-      updateTriggers: { getPosition: tile.version, getScale: tile.version },
+      getPosition: (i) => [tile.lngLat[2 * i]!, tile.lngLat[2 * i + 1]!, tile.z[i]!],
+      getScale: (i) => {
+        const r = tile.crown[i]! * (kind === "hardwood" ? 1.2 : 1);
+        return [r, r, tile.height[i]! + SINK_M];
+      },
+      getOrientation: (i) => [0, tile.yaw[i]!, 0],
+      getColor: (i) => treeColor(tile.shade[i]!),
+      updateTriggers: { getPosition: tile.version },
     });
 
   const draw = (tiles: PlacedTile[]) => {
@@ -260,10 +245,52 @@ export function showTrees(map: DeckOverlayMap, options: ShowTreesOptions = {}): 
       shown.push(tile);
     }
     // New layers redraw the map, and a redraw ends in another `idle`: set them only when they change.
-    const signature = shown.map((tile) => `${tile.key}@${tile.version}`).join(",");
+    const zoom = map.getZoom();
+    const target: Detail = zoom >= 16 && !coarse ? 2 : zoom >= 14.5 ? 1 : 0;
+    const signature = target + ":" + shown.map((tile) => `${tile.key}@${tile.version}`).join(",");
     if (signature === drawnSignature) return;
     drawnSignature = signature;
-    deck.setLayers(shown.map(makeLayer));
+    // The distant meshes use 21 triangles, the same as the original forest. Reserve those
+    // first, then spend the remaining triangles on the tiles nearest the camera focus.
+    let spare = 21 * (treeBudget(coarse) - total);
+    const kinds = ["fir", "hardwood"] as const;
+    const layers: SimpleMeshLayer<number>[] = [];
+    for (const tile of shown) {
+      let detail = target;
+      while (detail > 0) {
+        // A feathered quad under each detailed winter tree adds two triangles.
+        let extra = winter ? 2 * tile.count : 0;
+        for (const kind of kinds) {
+          const faces = geometry(kind, detail).attributes.POSITION.value.length / 9;
+          extra += tile.groups[kind].length * (faces - 21);
+        }
+        if (extra <= spare) {
+          spare -= extra;
+          break;
+        }
+        detail = detail === 2 ? 1 : 0;
+      }
+      if (winter && detail > 0) {
+        tile.shadeIndices ??= tile.groups.fir.concat(tile.groups.hardwood);
+        layers.push(new TreeShadeLayer({
+          id: `unmap-shade-${tile.key}`,
+          data: tile.shadeIndices,
+          mesh: shadeMesh,
+          material: false,
+          pickable: false,
+          parameters: { depthWriteEnabled: false },
+          ...(beforeId ? { beforeId } : {}),
+          getPosition: (i) => [tile.lngLat[2 * i]!, tile.lngLat[2 * i + 1]!, tile.z[i]! + SINK_M + 0.45],
+          getTransformMatrix: shadeTransforms(tile, (lng, lat) => map.queryTerrainElevation([lng, lat])),
+          getColor: [32, 66, 109, 94],
+          updateTriggers: { getPosition: tile.version, getTransformMatrix: tile.version },
+        }));
+      }
+      for (const kind of kinds) {
+        if (tile.groups[kind].length) layers.push(makeLayer(tile, kind, detail));
+      }
+    }
+    deck.setLayers(layers);
     if (total !== drawn) options.onCount?.(total);
     drawn = total;
   };
@@ -306,7 +333,7 @@ export function showTrees(map: DeckOverlayMap, options: ShowTreesOptions = {}): 
         const masks = masksFor(tile, features);
         if (!masks) continue;
         const trees = tileTrees(tile, masks);
-        const fresh: PlacedTile = { ...trees, z: new Float32Array(trees.count), sampledAt: whole, version: 0, data: { length: trees.count } };
+        const fresh: PlacedTile = { ...trees, z: new Float32Array(trees.count), sampledAt: whole, version: 0, groups: treeGroups(tile, trees, winter) };
         sampleHeights(map, fresh, whole);
         // A tile with no land under it may not have loaded yet: place it again next time.
         const box = tileBounds(tile);

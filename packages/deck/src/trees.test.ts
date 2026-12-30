@@ -13,11 +13,13 @@ import {
   tileWidthM,
   tilesAround,
   treeMask,
+  treeGroups,
   worldToLngLat,
   type TileId,
   type TreeMasks,
 } from "./trees";
-import { coniferMesh, treeBudget } from "./show-trees";
+import { treeMesh } from "./tree-mesh";
+import { treeBudget } from "./show-trees";
 
 // A z14 tile on Sunshine Village's slopes.
 const TILE: TileId = tileAt(-115.78, 51.08);
@@ -134,19 +136,38 @@ describe("placing trees", () => {
   });
 });
 
-describe("the conifer and the budget", () => {
-  it("is three cones of flat-shaded triangles, a metre tall, normals pointing out and up", () => {
-    const { positions, normals } = coniferMesh(7);
-    expect(positions.length).toBe(3 * 7 * 9);
-    expect(normals.length).toBe(positions.length);
-    const zs = positions.filter((_, i) => i % 3 === 2);
-    expect(Math.min(...zs)).toBe(0);
-    expect(Math.max(...zs)).toBe(1);
-    for (let i = 0; i < normals.length; i += 3) {
-      expect(Math.hypot(normals[i]!, normals[i + 1]!, normals[i + 2]!)).toBeCloseTo(1, 6);
-      expect(normals[i + 2]!).toBeGreaterThan(0);
-    }
+describe("tree meshes and the budget", () => {
+  it("partitions the same trees into stable stands without duplicating or dropping instances", () => {
+    const trees = placeTrees(TILE, new Uint8Array([1]), 1);
+    const groups = treeGroups(TILE, trees, true);
+    expect(groups).toEqual(treeGroups(TILE, trees, true));
+    expect(groups.hardwood.length).toBeGreaterThan(0);
+    expect(groups.fir.length).toBeGreaterThan(0);
+    expect(new Set([...groups.fir, ...groups.hardwood]).size).toBe(trees.count);
+    expect(groups.fir.length + groups.hardwood.length).toBe(trees.count);
+    expect(treeGroups(TILE, trees, false).hardwood).toEqual([]);
   });
+
+  for (const kind of ["fir", "hardwood"] as const) {
+    it(`builds complete, tinted ${kind} triangles with a fixed height at each detail level`, () => {
+      let previous = 0;
+      for (const detail of [0, 1, 2] as const) {
+        const { POSITION, COLOR_0 } = treeMesh(kind, detail, true).attributes;
+        const p = POSITION.value;
+        const faces = p.length / 9;
+        expect(Number.isInteger(faces)).toBe(true);
+        expect(faces).toBeGreaterThan(previous);
+        if (detail === 0) expect(faces).toBe(21);
+        previous = faces;
+        expect(p.every(Number.isFinite)).toBe(true);
+        expect(COLOR_0.value.length).toBe(p.length);
+        expect(COLOR_0.value.every((v) => v >= 0 && v <= 1)).toBe(true);
+        const zs = p.filter((_, i) => i % 3 === 2);
+        expect(Math.min(...zs)).toBe(0);
+        expect(Math.max(...zs)).toBe(1);
+      }
+    });
+  }
 
   it("draws fewer trees on a phone", () => {
     expect(treeBudget(true)).toBeLessThan(treeBudget(false));

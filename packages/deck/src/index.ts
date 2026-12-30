@@ -28,3 +28,4 @@ export { createDeckOverlay, type DeckOverlay, type DeckOverlayMap, type DeckOver
 
 // Re-exported so `catch (e) { if (e instanceof UnmapError) }` works without adding @unmap/core.
 export { UnmapError } from "@unmap/core";
+export { createLiftScene, type LiftSceneOptions } from "./lift-scene";

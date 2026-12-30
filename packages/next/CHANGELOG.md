@@ -1,5 +1,12 @@
 # @unmap/next
 
+## 0.41.0
+
+### Patch Changes
+
+- @unmap/sdk@0.41.0
+- @unmap/react@0.41.0
+
 ## 0.40.1
 
 ### Patch Changes

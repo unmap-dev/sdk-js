@@ -1,5 +1,16 @@
 # @unmap/deck
 
+## 0.41.0
+
+### Minor Changes
+
+- 9da08e5: Add createLiftScene for circulating chairlifts, gondolas and mixed lifts with built-in vehicle, tower and terminal meshes. Applications control elapsed time and decide which lifts run.
+- 4e600dc: Draw snow-covered firs and bare hardwoods on ski maps, with more branch detail up close. Pass `winter: true` or `winter: false` to `showTrees` to choose the winter or green forest on any map.
+
+### Patch Changes
+
+- @unmap/core@0.41.0
+
 ## 0.40.1
 
 ### Patch Changes

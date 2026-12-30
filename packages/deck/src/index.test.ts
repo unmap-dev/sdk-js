@@ -14,6 +14,7 @@ describe("@unmap/deck exports", () => {
         "UnmapError",
         "bakedZ",
         "createDeckOverlay",
+        "createLiftScene",
         "deckMapOptions",
         "fetchLifts3d",
         "liftCablesLayer",
